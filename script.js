@@ -718,6 +718,7 @@ function drawCharacter(progress = 0, outfitColor = "#2878ff") {
     ctx.fill();
 
     // Eyes
+    
     ctx.fillStyle = "#211b18";
     ctx.beginPath();
     ctx.arc(-10, -179, 3, 0, Math.PI * 2);
@@ -1215,3 +1216,378 @@ ratioInput.addEventListener("change", () => {
 
 // INITIALIZE
 setCanvasSize();
+
+// ==================================
+// CLAY 3D SYSTEM - THREE.JS
+// ==================================
+
+let clayScene;
+let clayCamera;
+let clayRenderer;
+let clayCharacter;
+let clayAnimationId;
+
+function initClay3D() {
+
+    const container = document.getElementById("clay3DContainer");
+
+    if (!container || !window.THREE) {
+        console.error("Three.js or Clay container not found.");
+        return;
+    }
+
+    if (clayRenderer) return;
+
+    clayScene = new THREE.Scene();
+    clayScene.background = new THREE.Color("#a8d8e8");
+
+    clayCamera = new THREE.PerspectiveCamera(
+        45,
+        9 / 16,
+        0.1,
+        100
+    );
+
+    clayCamera.position.set(0, 3.2, 10);
+clayCamera.lookAt(0, 1.5, -0.5);
+
+    clayRenderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false
+    });
+
+    clayRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    clayRenderer.setSize(
+        container.clientWidth || 360,
+        container.clientHeight || 640
+    );
+
+    clayRenderer.shadowMap.enabled = true;
+    clayRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    container.appendChild(clayRenderer.domElement);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight("#ffffff", 1.8);
+    clayScene.add(ambientLight);
+
+    const sunlight = new THREE.DirectionalLight("#ffffff", 3);
+    sunlight.position.set(4, 7, 5);
+    sunlight.castShadow = true;
+    clayScene.add(sunlight);
+
+    // Clay material
+    const clayMaterial = new THREE.MeshStandardMaterial({
+        color: "#e9a77c",
+        roughness: 0.92
+    });
+
+    // Character group
+    clayCharacter = new THREE.Group();
+
+    // Head
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.48, 32, 32),
+        clayMaterial
+    );
+
+    head.position.y = 2.25;
+    head.castShadow = true;
+    clayCharacter.add(head);
+
+    // Body
+    const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.58, 32, 32),
+        new THREE.MeshStandardMaterial({
+            color: "#2878ff",
+            roughness: 0.95
+        })
+    );
+
+    body.scale.set(0.8, 1.2, 0.65);
+    body.position.y = 1.25;
+    body.castShadow = true;
+    clayCharacter.add(body);
+
+    // Clay 3D Arms
+
+const armMaterial = new THREE.MeshStandardMaterial({
+    color: "#e9a77c",
+    roughness: 0.95
+});
+
+const leftArm = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.13, 0.65, 8, 16),
+    armMaterial
+);
+
+leftArm.position.set(-0.55, 1.3, 0);
+leftArm.rotation.z = -0.35;
+clayCharacter.add(leftArm);
+
+const rightArm = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.13, 0.65, 8, 16),
+    armMaterial
+);
+
+rightArm.position.set(0.55, 1.3, 0);
+rightArm.rotation.z = 0.35;
+clayCharacter.add(rightArm);
+
+// Clay 3D Legs
+
+const legMaterial = new THREE.MeshStandardMaterial({
+    color: "#303b65",
+    roughness: 0.95
+});
+
+const leftLeg = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.16, 0.65, 8, 16),
+    legMaterial
+);
+
+leftLeg.position.set(-0.23, 0.35, 0);
+clayCharacter.add(leftLeg);
+
+const rightLeg = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.16, 0.65, 8, 16),
+    legMaterial
+);
+
+rightLeg.position.set(0.23, 0.35, 0);
+clayCharacter.add(rightLeg);
+
+    // Eyes
+    const eyeMaterial = new THREE.MeshStandardMaterial({
+        color: "#171717",
+        roughness: 0.5
+    });
+
+    [-0.17, 0.17].forEach(x => {
+
+        const eye = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 16, 16),
+            eyeMaterial
+        );
+
+        eye.position.set(x, 2.3, 0.43);
+        clayCharacter.add(eye);
+
+    });
+
+    // Ground
+    const ground = new THREE.Mesh(
+        new THREE.CylinderGeometry(3, 3, 0.25, 48),
+        new THREE.MeshStandardMaterial({
+            color: "#80b879",
+            roughness: 1
+        })
+    );
+
+    ground.position.y = -0.15;
+    ground.receiveShadow = true;
+    clayScene.add(ground);
+
+    // Clay 3D South Indian Temple
+
+const templeMaterial = new THREE.MeshStandardMaterial({
+    color: "#e8a66e",
+    roughness: 1
+});
+
+const templeBase = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.35, 1.5),
+    templeMaterial
+);
+
+templeBase.position.set(0, 0.15, -1.2);
+templeBase.castShadow = true;
+clayScene.add(templeBase);
+
+// Gopuram tiers
+for (let i = 0; i < 5; i++) {
+
+    const size = 1.8 - i * 0.28;
+    const height = 0.55;
+
+    const tier = new THREE.Mesh(
+        new THREE.BoxGeometry(size, height, 0.9 - i * 0.12),
+        templeMaterial
+    );
+
+    tier.position.set(
+        0,
+        0.55 + i * 0.48,
+        -1.2
+    );
+
+    tier.castShadow = true;
+    clayScene.add(tier);
+}
+
+// Temple top
+const templeTop = new THREE.Mesh(
+    new THREE.ConeGeometry(0.25, 0.6, 8),
+    new THREE.MeshStandardMaterial({
+        color: "#d6a52b",
+        roughness: 0.8
+    })
+);
+
+templeTop.position.set(0, 3.25, -1.2);
+clayScene.add(templeTop);
+
+    // Temple Entrance
+
+const doorMaterial = new THREE.MeshStandardMaterial({
+    color: "#75432b",
+    roughness: 1
+});
+
+const templeDoor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.9, 0.08),
+    doorMaterial
+);
+
+templeDoor.position.set(0, 0.65, -0.70);
+clayScene.add(templeDoor);
+
+// Golden Temple Pillars
+
+const pillarMaterial = new THREE.MeshStandardMaterial({
+    color: "#e4b94f",
+    roughness: 0.85
+});
+
+[-0.85, 0.85].forEach(x => {
+
+    const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.12, 1.1, 16),
+        pillarMaterial
+    );
+
+    pillar.position.set(x, 0.7, -0.65);
+    pillar.castShadow = true;
+
+    clayScene.add(pillar);
+
+});
+    clayScene.add(clayCharacter);
+
+    // ==================================
+// CLAY 3D ENVIRONMENT - TREES
+// ==================================
+
+const treeTrunkMaterial = new THREE.MeshStandardMaterial({
+    color: "#87502e",
+    roughness: 1
+});
+
+const leafMaterial = new THREE.MeshStandardMaterial({
+    color: "#65a85a",
+    roughness: 1
+});
+
+function createClayTree(x, z, size = 1) {
+
+    const tree = new THREE.Group();
+
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.12 * size,
+            0.18 * size,
+            0.9 * size,
+            16
+        ),
+        treeTrunkMaterial
+    );
+
+    trunk.position.y = 0.45 * size;
+    trunk.castShadow = true;
+    tree.add(trunk);
+
+    const leaves = new THREE.Mesh(
+        new THREE.SphereGeometry(0.65 * size, 24, 24),
+        leafMaterial
+    );
+
+    leaves.position.y = 1.15 * size;
+    leaves.scale.set(1, 1.15, 0.9);
+    leaves.castShadow = true;
+    tree.add(leaves);
+
+    tree.position.set(x, 0, z);
+
+    clayScene.add(tree);
+
+}
+
+createClayTree(-2.1, -1.5, 1.1);
+createClayTree(2.1, -1.5, 1.1);
+createClayTree(-2.3, 1.2, 0.8);
+createClayTree(2.3, 1.2, 0.8);
+
+    animateClay3D();
+
+}
+
+function animateClay3D() {
+
+    clayAnimationId = requestAnimationFrame(animateClay3D);
+
+    if (!clayRenderer || !clayCharacter) return;
+
+    const time = performance.now() * 0.001;
+
+   // Stable clay character animation
+
+clayCharacter.position.y = Math.sin(time * 2) * 0.08;
+
+clayCharacter.rotation.y = Math.sin(time) * 0.12;
+
+clayCharacter.rotation.z = Math.sin(time * 5) * 0.04;
+
+    clayRenderer.render(clayScene, clayCamera);
+
+}
+
+function stopClay3D() {
+
+    if (clayAnimationId) {
+        cancelAnimationFrame(clayAnimationId);
+        clayAnimationId = null;
+    }
+
+}
+
+// ==================================
+// CLAY 3D STYLE SWITCHING
+// ==================================
+
+const clayStyleSelector = document.getElementById("videoStyle");
+const clayCanvas = document.getElementById("videoCanvas");
+const clayContainer = document.getElementById("clay3DContainer");
+
+if (clayStyleSelector && clayCanvas && clayContainer) {
+
+    clayStyleSelector.addEventListener("change", function () {
+
+        if (this.value === "clay3d") {
+
+            clayCanvas.style.display = "none";
+            clayContainer.style.display = "block";
+
+            initClay3D();
+
+        } else {
+
+            stopClay3D();
+
+            clayContainer.style.display = "none";
+            clayCanvas.style.display = "block";
+
+        }
+
+    });
+
+}

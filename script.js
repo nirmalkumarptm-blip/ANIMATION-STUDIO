@@ -999,6 +999,7 @@ function stopAnimation() {
     }
 }
 
+
 function playAnimation() {
     if (scenes.length === 0) {
         updateStatus("Create scenes from your text first.");
@@ -1007,14 +1008,38 @@ function playAnimation() {
 
     stopAnimation();
 
+    // LOW RESOLUTION PREVIEW
+    const ratio = ratioInput.value;
+
+    if (ratio === "16:9") {
+        canvas.width = 960;
+        canvas.height = 540;
+    } else if (ratio === "1:1") {
+        canvas.width = 540;
+        canvas.height = 540;
+    } else {
+        canvas.width = 540;
+        canvas.height = 960;
+    }
+
     const totalDuration = Number(durationInput.value) * 1000;
     const sceneDuration = totalDuration / scenes.length;
 
     startTime = performance.now();
+    let lastFrameTime = 0;
+
     isPlaying = true;
 
     function animate(now) {
         if (!isPlaying) return;
+
+        // Limit preview to 30 FPS
+        if (now - lastFrameTime < 1000 / 30) {
+            animationFrame = requestAnimationFrame(animate);
+            return;
+        }
+
+        lastFrameTime = now;
 
         const elapsed = now - startTime;
 
@@ -1039,8 +1064,9 @@ function playAnimation() {
 
     animationFrame = requestAnimationFrame(animate);
 
-    updateStatus("Playing video preview...");
+    updateStatus("Playing optimized preview...");
 }
+
 
 function stopPreview() {
     stopAnimation();

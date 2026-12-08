@@ -536,6 +536,7 @@ function stopPreview() {
     updateStatus("Preview stopped.");
 }
 
+
 async function exportVideo() {
     if (!scenes.length) {
         updateStatus("Create scenes before exporting.");
@@ -548,16 +549,33 @@ async function exportVideo() {
     }
 
     stopAnimation();
-
     recordedChunks = [];
-
     setCanvasSize();
 
     const stream = canvas.captureStream(30);
 
-    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-        ? "video/webm;codecs=vp9"
-        : "video/webm";
+    let mimeType = "";
+
+    const supportedTypes = [
+        "video/mp4;codecs=avc1",
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    for (const type of supportedTypes) {
+        if (MediaRecorder.isTypeSupported(type)) {
+            mimeType = type;
+            break;
+        }
+    }
+
+    if (!mimeType) {
+        stream.getTracks().forEach(track => track.stop());
+        updateStatus("This browser does not support video export.");
+        return;
+    }
 
     try {
         recorder = new MediaRecorder(stream, { mimeType });
@@ -567,6 +585,9 @@ async function exportVideo() {
         return;
     }
 
+    const isMp4 = mimeType.includes("mp4");
+    const extension = isMp4 ? "mp4" : "webm";
+
     recorder.ondataavailable = event => {
         if (event.data && event.data.size > 0) {
             recordedChunks.push(event.data);
@@ -574,30 +595,35 @@ async function exportVideo() {
     };
 
     recorder.onerror = () => {
-        updateStatus("Video recording failed.");
         stream.getTracks().forEach(track => track.stop());
         exportBtn.disabled = false;
         exportBtn.textContent = "Generate Video";
+        updateStatus("Video recording failed.");
     };
 
     recorder.onstop = () => {
         const blob = new Blob(recordedChunks, { type: mimeType });
-
         const url = URL.createObjectURL(blob);
+
         const link = document.createElement("a");
-
         link.href = url;
-        link.download = "animation-studio-video.webm";
-        link.click();
+        link.download = `animation-studio-video.${extension}`;
+        link.style.display = "none";
 
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
 
         stream.getTracks().forEach(track => track.stop());
 
         exportBtn.disabled = false;
         exportBtn.textContent = "Generate Video";
 
-        updateStatus("Video exported as WebM successfully.");
+        updateStatus(
+            `Video recording completed. Format: ${extension.toUpperCase()}. Check your Downloads folder.`
+        );
     };
 
     const totalDuration = Number(durationInput.value) * 1000;
@@ -606,7 +632,17 @@ async function exportVideo() {
     exportBtn.disabled = true;
     exportBtn.textContent = "Generating...";
 
-    recorder.start();
+    updateStatus("Starting video recording...");
+
+    try {
+        recorder.start(1000);
+    } catch (error) {
+        stream.getTracks().forEach(track => track.stop());
+        exportBtn.disabled = false;
+        exportBtn.textContent = "Generate Video";
+        updateStatus("Recording could not start.");
+        return;
+    }
 
     startTime = performance.now();
     isPlaying = true;
@@ -636,11 +672,8 @@ async function exportVideo() {
     }
 
     animationFrame = requestAnimationFrame(recordAnimation);
-
-    updateStatus(
-        `Recording your ${durationInput.value}-second video...`
-    );
 }
+
 
 generateScenesBtn.addEventListener("click", createScenesFromText);
 addSceneBtn.addEventListener("click", addScene);

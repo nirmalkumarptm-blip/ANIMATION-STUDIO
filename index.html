@@ -1,1 +1,139 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101422">
+
+    <title>ANIMATION STUDIO</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">ANIMATION <span>STUDIO</span></div>
+        <div class="status">VIDEO CREATOR</div>
+    </header>
+
+    <main class="app-container">
+
+        <section class="welcome">
+            <p class="eyebrow">CREATIVE VIDEO WORKSPACE</p>
+            <h1>Create Your <span>Animation</span></h1>
+            <p>Turn your stories into beautiful animated videos.</p>
+        </section>
+
+        <section class="editor">
+
+            <div class="section-heading">
+                <h2>Video Settings</h2>
+                <p>Configure your next video</p>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="videoTitle">Video Title</label>
+                    <input id="videoTitle"
+                        type="text"
+                        placeholder="Tamil Nadu Famous Temples">
+                </div>
+
+                <div class="form-group">
+                    <label for="videoStyle">Animation Style</label>
+                    <select id="videoStyle">
+                        <option value="traditional">Traditional 2D Illustration</option>
+                        <option value="storybook">Storybook Illustration</option>
+                        <option value="watercolor">Watercolor Illustration</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="videoDuration">Video Duration</label>
+                    <select id="videoDuration">
+                        <option value="30">30 Seconds</option>
+                        <option value="60" selected>60 Seconds</option>
+                        <option value="90">90 Seconds</option>
+                        <option value="120">120 Seconds</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="videoRatio">Video Ratio</label>
+                    <select id="videoRatio">
+                        <option value="9:16">9:16 - YouTube Shorts</option>
+                        <option value="16:9">16:9 - YouTube</option>
+                        <option value="1:1">1:1 - Square</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="section-heading scene-heading">
+                <h2>Animation Scene</h2>
+                <p>Add your story and temple details</p>
+            </div>
+
+            <div id="sceneList"></div>
+
+            <button type="button" id="addScene" class="secondary-btn">
+                + Add New Scene
+            </button>
+
+            <div class="form-group upload-group">
+                <label for="voiceUpload">Voice-over Audio (Optional)</label>
+                <input id="voiceUpload" type="file" accept="audio/*">
+            </div>
+
+            <div class="form-group upload-group">
+                <label for="musicUpload">Background Music (Optional)</label>
+                <input id="musicUpload" type="file" accept="audio/*">
+            </div>
+
+        </section>
+
+        <section class="preview-section">
+
+            <div class="section-heading">
+                <h2>Live Preview</h2>
+                <p>Your animation will appear here</p>
+            </div>
+
+            <div class="preview-wrapper">
+                <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+            </div>
+
+            <div class="preview-controls">
+                <button id="previewBtn" class="secondary-btn">
+                    Preview Animation
+                </button>
+
+                <button id="stopBtn" class="secondary-btn">
+                    Stop
+                </button>
+            </div>
+
+            <button id="exportBtn" class="primary-btn">
+                Generate Video
+            </button>
+
+            <p id="statusMessage" class="status-message">
+                Ready to create your video.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>ANIMATION STUDIO | Create. Animate. Share.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+

@@ -883,8 +883,14 @@ function drawText(scene) {
 
 
 function drawScene(scene, progress = 0) {
+
+    // Prevent null scene error
+    if (!scene) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+    }
+
     const width = canvas.width;
-    const height = canvas.height;
 
     ctx.save();
 

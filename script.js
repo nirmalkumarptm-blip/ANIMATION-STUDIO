@@ -3,36 +3,137 @@ const canvas = document.getElementById("videoCanvas");
 const ctx = canvas.getContext("2d");
 
 const sceneList = document.getElementById("sceneList");
+
 const addSceneBtn = document.getElementById("addScene");
+const generateScenesBtn = document.getElementById("generateScenesBtn");
 const previewBtn = document.getElementById("previewBtn");
 const stopBtn = document.getElementById("stopBtn");
 const exportBtn = document.getElementById("exportBtn");
+
 const statusMessage = document.getElementById("statusMessage");
 
+const promptInput = document.getElementById("videoPrompt");
+const titleInput = document.getElementById("videoTitle");
+const styleInput = document.getElementById("videoStyle");
+const durationInput = document.getElementById("videoDuration");
+const ratioInput = document.getElementById("videoRatio");
+const sceneCountInput = document.getElementById("sceneCount");
+
 let scenes = [];
-let currentScene = 0;
 let animationFrame = null;
 let startTime = 0;
 let isPlaying = false;
-let recorder = null;
 let recordedChunks = [];
+let recorder = null;
 
 function updateStatus(message) {
     statusMessage.textContent = message;
 }
 
-function addScene() {
-    const sceneId = Date.now() + Math.random();
+function setCanvasSize() {
+    const ratio = ratioInput.value;
 
-    const scene = {
-        id: sceneId,
-        title: "",
+    if (ratio === "16:9") {
+        canvas.width = 1920;
+        canvas.height = 1080;
+    } else if (ratio === "1:1") {
+        canvas.width = 1080;
+        canvas.height = 1080;
+    } else {
+        canvas.width = 1080;
+        canvas.height = 1920;
+    }
+
+    if (scenes.length) {
+        drawScene(scenes[0], 0);
+    } else {
+        drawScene(null, 0);
+    }
+}
+
+function splitPrompt(text, count) {
+    const cleanText = text
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (!cleanText) return [];
+
+    const sentences = cleanText.match(/[^.!?]+[.!?]?/g) || [cleanText];
+
+    const parts = sentences
+        .map(item => item.trim())
+        .filter(Boolean);
+
+    if (parts.length >= count) {
+        const result = [];
+
+        for (let i = 0; i < count; i++) {
+            const start = Math.floor(i * parts.length / count);
+            const end = Math.floor((i + 1) * parts.length / count);
+
+            result.push(parts.slice(start, end).join(" "));
+        }
+
+        return result;
+    }
+
+    const words = cleanText.split(" ");
+    const result = [];
+
+    for (let i = 0; i < count; i++) {
+        const start = Math.floor(i * words.length / count);
+        const end = Math.floor((i + 1) * words.length / count);
+
+        result.push(words.slice(start, end).join(" "));
+    }
+
+    return result.filter(Boolean);
+}
+
+function createScenesFromText() {
+    const prompt = promptInput.value.trim();
+
+    if (!prompt) {
+        updateStatus("Please enter your video story first.");
+        promptInput.focus();
+        return;
+    }
+
+    const count = Number(sceneCountInput.value);
+
+    const parts = splitPrompt(prompt, count);
+
+    scenes = parts.map((description, index) => ({
+        id: Date.now() + index,
+        title: index === 0
+            ? titleInput.value.trim() || "Introduction"
+            : `Scene ${index + 1}`,
+        description,
+        image: null
+    }));
+
+    renderScenes();
+
+    if (scenes.length > 0) {
+        drawScene(scenes[0], 0);
+    }
+
+    updateStatus(
+        scenes.length + " scenes created from your text."
+    );
+}
+
+function addScene() {
+    scenes.push({
+        id: Date.now() + Math.random(),
+        title: "New Scene",
         description: "",
         image: null
-    };
+    });
 
-    scenes.push(scene);
     renderScenes();
+
+    updateStatus("New scene added.");
 }
 
 function renderScenes() {
@@ -42,52 +143,55 @@ function renderScenes() {
         const card = document.createElement("div");
         card.className = "scene-card";
 
-        card.innerHTML = `
-            <h3>SCENE ${index + 1}</h3>
+        const heading = document.createElement("h3");
+        heading.textContent = `SCENE ${index + 1}`;
 
-            <div class="form-group">
-                <label>Scene Title</label>
-                <input type="text"
-                    class="scene-title"
-                    placeholder="Example: Marudhamalai Temple">
-            </div>
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "form-group";
 
-            <div class="form-group">
-                <label>Scene Description</label>
-                <textarea class="scene-description"
-                    placeholder="Write your scene description..."></textarea>
-            </div>
+        const titleLabel = document.createElement("label");
+        titleLabel.textContent = "Scene Title";
 
-            <div class="form-group">
-                <label>Upload Illustration</label>
-                <input type="file"
-                    class="scene-image"
-                    accept="image/*">
-            </div>
+        const titleField = document.createElement("input");
+        titleField.type = "text";
+        titleField.value = scene.title;
 
-            <button class="remove-btn" type="button">
-                Remove Scene
-            </button>
-        `;
-
-        const titleInput = card.querySelector(".scene-title");
-        const descriptionInput = card.querySelector(".scene-description");
-        const imageInput = card.querySelector(".scene-image");
-        const removeButton = card.querySelector(".remove-btn");
-
-        titleInput.value = scene.title;
-        descriptionInput.value = scene.description;
-
-        titleInput.addEventListener("input", () => {
-            scene.title = titleInput.value;
+        titleField.addEventListener("input", () => {
+            scene.title = titleField.value;
         });
 
-        descriptionInput.addEventListener("input", () => {
-            scene.description = descriptionInput.value;
+        titleGroup.append(titleLabel, titleField);
+
+        const descriptionGroup = document.createElement("div");
+        descriptionGroup.className = "form-group";
+
+        const descriptionLabel = document.createElement("label");
+        descriptionLabel.textContent = "Scene Description";
+
+        const descriptionField = document.createElement("textarea");
+        descriptionField.value = scene.description;
+
+        descriptionField.addEventListener("input", () => {
+            scene.description = descriptionField.value;
         });
 
-        imageInput.addEventListener("change", () => {
-            const file = imageInput.files[0];
+        descriptionGroup.append(
+            descriptionLabel,
+            descriptionField
+        );
+
+        const imageGroup = document.createElement("div");
+        imageGroup.className = "form-group";
+
+        const imageLabel = document.createElement("label");
+        imageLabel.textContent = "Upload Illustration (Optional)";
+
+        const imageField = document.createElement("input");
+        imageField.type = "file";
+        imageField.accept = "image/*";
+
+        imageField.addEventListener("change", () => {
+            const file = imageField.files[0];
 
             if (!file) return;
 
@@ -98,7 +202,7 @@ function renderScenes() {
 
                 image.onload = () => {
                     scene.image = image;
-                    updateStatus("Scene illustration loaded.");
+                    updateStatus(`Scene ${index + 1} illustration loaded.`);
                 };
 
                 image.src = reader.result;
@@ -107,12 +211,221 @@ function renderScenes() {
             reader.readAsDataURL(file);
         });
 
+        imageGroup.append(imageLabel, imageField);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-btn";
+        removeButton.textContent = "Remove Scene";
+
         removeButton.addEventListener("click", () => {
             scenes = scenes.filter(item => item.id !== scene.id);
             renderScenes();
+            updateStatus("Scene removed.");
         });
 
+        card.append(
+            heading,
+            titleGroup,
+            descriptionGroup,
+            imageGroup,
+            removeButton
+        );
+
         sceneList.appendChild(card);
+    });
+}
+
+function drawBackground(progress) {
+    const width = canvas.width;
+    const height = canvas.height;
+
+    const style = styleInput.value;
+
+    let topColor = "#18243b";
+    let bottomColor = "#b76b43";
+
+    if (style === "storybook") {
+        topColor = "#384d45";
+        bottomColor = "#d69b59";
+    }
+
+    if (style === "watercolor") {
+        topColor = "#597b91";
+        bottomColor = "#d6b88a";
+    }
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+
+    gradient.addColorStop(0, topColor);
+    gradient.addColorStop(1, bottomColor);
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    const sunX = width * 0.78;
+    const sunY = height * 0.23;
+
+    const sunSize = Math.min(width, height) * 0.08;
+
+    ctx.fillStyle = "rgba(255, 221, 145, 0.9)";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunSize, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(35, 45, 47, 0.45)";
+
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.63);
+    ctx.quadraticCurveTo(
+        width * 0.25,
+        height * 0.48,
+        width * 0.5,
+        height * 0.63
+    );
+    ctx.quadraticCurveTo(
+        width * 0.75,
+        height * 0.78,
+        width,
+        height * 0.59
+    );
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.fill();
+}
+
+function drawTemple() {
+    const width = canvas.width;
+    const height = canvas.height;
+
+    const centerX = width / 2;
+    const baseY = height * 0.72;
+
+    const scale = Math.min(width, height) / 1080;
+
+    ctx.save();
+    ctx.translate(centerX, baseY);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#5b3024";
+
+    ctx.fillRect(-250, -230, 500, 230);
+
+    ctx.fillStyle = "#d6a45c";
+
+    ctx.fillRect(-275, -250, 550, 22);
+
+    ctx.fillStyle = "#874c31";
+
+    for (let i = 0; i < 7; i++) {
+        const levelWidth = 440 - i * 55;
+        const y = -250 - i * 55;
+
+        ctx.beginPath();
+        ctx.moveTo(-levelWidth / 2, y);
+        ctx.lineTo(levelWidth / 2, y);
+        ctx.lineTo(levelWidth / 2 - 25, y - 45);
+        ctx.lineTo(-levelWidth / 2 + 25, y - 45);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#e2b875";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = "#d5aa68";
+    ctx.beginPath();
+    ctx.arc(0, -665, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#2b1d1b";
+
+    for (let i = -2; i <= 2; i++) {
+        ctx.fillRect(i * 90 - 25, -150, 50, 150);
+    }
+
+    ctx.fillStyle = "#211719";
+    ctx.fillRect(-55, -115, 110, 115);
+
+    ctx.restore();
+}
+
+function drawDecorations(progress) {
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.fillStyle = "rgba(255, 220, 150, 0.7)";
+
+    for (let i = 0; i < 25; i++) {
+        const x = (i * 173) % width;
+        const y = (i * 257) % (height * 0.65);
+
+        const movement = Math.sin(progress * Math.PI * 2 + i) * 8;
+
+        ctx.beginPath();
+        ctx.arc(x + movement, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function drawText(scene) {
+    const width = canvas.width;
+    const height = canvas.height;
+
+    const title = scene?.title || "ANIMATION STUDIO";
+    const description = scene?.description || "A story comes to life";
+
+    const fontScale = Math.min(width, height) / 1080;
+
+    const panelY = height * 0.79;
+
+    const panelHeight = height * 0.18;
+
+    ctx.fillStyle = "rgba(12, 15, 24, 0.82)";
+    ctx.fillRect(0, panelY, width, panelHeight);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = "#f6d58c";
+    ctx.font = `bold ${42 * fontScale}px Georgia`;
+
+    ctx.fillText(
+        title,
+        width / 2,
+        panelY + panelHeight * 0.28,
+        width * 0.88
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `${25 * fontScale}px Arial`;
+
+    const words = description.split(" ");
+    const maxWidth = width * 0.85;
+    const lines = [];
+    let line = "";
+
+    for (const word of words) {
+        const testLine = line ? `${line} ${word}` : word;
+
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = testLine;
+        }
+    }
+
+    if (line) lines.push(line);
+
+    lines.slice(0, 3).forEach((text, index) => {
+        ctx.fillText(
+            text,
+            width / 2,
+            panelY + panelHeight * 0.58 + index * 36 * fontScale,
+            maxWidth
+        );
     });
 }
 
@@ -120,14 +433,11 @@ function drawScene(scene, progress = 0) {
     const width = canvas.width;
     const height = canvas.height;
 
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, "#101422");
-    gradient.addColorStop(1, "#30334a");
+    ctx.save();
 
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
+    drawBackground(progress);
 
-    if (scene && scene.image) {
+    if (scene?.image) {
         const image = scene.image;
 
         const scale = Math.max(
@@ -136,49 +446,34 @@ function drawScene(scene, progress = 0) {
         );
 
         const zoom = 1 + progress * 0.08;
+
         const imageWidth = image.width * scale * zoom;
         const imageHeight = image.height * scale * zoom;
 
-        const x = (width - imageWidth) / 2;
-        const y = (height - imageHeight) / 2;
+        ctx.drawImage(
+            image,
+            (width - imageWidth) / 2,
+            (height - imageHeight) / 2,
+            imageWidth,
+            imageHeight
+        );
+    } else {
+        const zoom = 1 + progress * 0.035;
 
-        ctx.drawImage(image, x, y, imageWidth, imageHeight);
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-width / 2, -height / 2);
+
+        drawTemple();
+
+        ctx.restore();
     }
 
-    const overlay = ctx.createLinearGradient(
-        0, height * 0.55, 0, height
-    );
+    drawDecorations(progress);
+    drawText(scene);
 
-    overlay.addColorStop(0, "rgba(0,0,0,0)");
-    overlay.addColorStop(1, "rgba(0,0,0,0.85)");
-
-    ctx.fillStyle = overlay;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-
-    ctx.font = "bold 65px Georgia";
-    ctx.fillText(
-        scene && scene.title ? scene.title : "ANIMATION STUDIO",
-        width / 2,
-        height * 0.78,
-        width - 100
-    );
-
-    ctx.font = "34px Arial";
-
-    const description = scene && scene.description
-        ? scene.description
-        : "Create beautiful animated stories";
-
-    ctx.fillStyle = "#eeeeee";
-    ctx.fillText(
-        description.substring(0, 65),
-        width / 2,
-        height * 0.83,
-        width - 100
-    );
+    ctx.restore();
 }
 
 function stopAnimation() {
@@ -192,13 +487,15 @@ function stopAnimation() {
 
 function playAnimation() {
     if (scenes.length === 0) {
-        updateStatus("Please add at least one scene.");
+        updateStatus("Create scenes from your text first.");
         return;
     }
 
     stopAnimation();
 
-    currentScene = 0;
+    const totalDuration = Number(durationInput.value) * 1000;
+    const sceneDuration = totalDuration / scenes.length;
+
     startTime = performance.now();
     isPlaying = true;
 
@@ -206,45 +503,42 @@ function playAnimation() {
         if (!isPlaying) return;
 
         const elapsed = now - startTime;
-        const sceneDuration = 5000;
 
-        const sceneIndex = Math.floor(elapsed / sceneDuration);
-
-        if (sceneIndex >= scenes.length) {
+        if (elapsed >= totalDuration) {
             stopAnimation();
             drawScene(scenes[scenes.length - 1], 1);
             updateStatus("Preview completed.");
             return;
         }
 
-        currentScene = sceneIndex;
+        const sceneIndex = Math.min(
+            Math.floor(elapsed / sceneDuration),
+            scenes.length - 1
+        );
 
         const progress = (elapsed % sceneDuration) / sceneDuration;
 
-        drawScene(scenes[currentScene], progress);
+        drawScene(scenes[sceneIndex], progress);
 
         animationFrame = requestAnimationFrame(animate);
     }
 
     animationFrame = requestAnimationFrame(animate);
-    updateStatus("Playing animation preview...");
+
+    updateStatus("Playing video preview...");
 }
 
 function stopPreview() {
     stopAnimation();
 
-    if (scenes.length > 0) {
-        drawScene(scenes[0], 0);
-    } else {
-        drawScene(null, 0);
-    }
+    drawScene(scenes[0] || null, 0);
 
     updateStatus("Preview stopped.");
 }
 
 async function exportVideo() {
-    if (scenes.length === 0) {
-        updateStatus("Add scenes before exporting.");
+    if (!scenes.length) {
+        updateStatus("Create scenes before exporting.");
         return;
     }
 
@@ -257,17 +551,18 @@ async function exportVideo() {
 
     recordedChunks = [];
 
+    setCanvasSize();
+
     const stream = canvas.captureStream(30);
 
-    const mimeType = MediaRecorder.isTypeSupported(
-        "video/webm;codecs=vp9"
-    ) ? "video/webm;codecs=vp9" : "video/webm";
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : "video/webm";
 
     try {
-        recorder = new MediaRecorder(stream, {
-            mimeType: mimeType
-        });
+        recorder = new MediaRecorder(stream, { mimeType });
     } catch (error) {
+        stream.getTracks().forEach(track => track.stop());
         updateStatus("Unable to start video recording.");
         return;
     }
@@ -278,10 +573,15 @@ async function exportVideo() {
         }
     };
 
+    recorder.onerror = () => {
+        updateStatus("Video recording failed.");
+        stream.getTracks().forEach(track => track.stop());
+        exportBtn.disabled = false;
+        exportBtn.textContent = "Generate Video";
+    };
+
     recorder.onstop = () => {
-        const blob = new Blob(recordedChunks, {
-            type: "video/webm"
-        });
+        const blob = new Blob(recordedChunks, { type: mimeType });
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -290,23 +590,23 @@ async function exportVideo() {
         link.download = "animation-studio-video.webm";
         link.click();
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
 
         stream.getTracks().forEach(track => track.stop());
 
         exportBtn.disabled = false;
         exportBtn.textContent = "Generate Video";
 
-        updateStatus("Video exported successfully.");
+        updateStatus("Video exported as WebM successfully.");
     };
+
+    const totalDuration = Number(durationInput.value) * 1000;
+    const sceneDuration = totalDuration / scenes.length;
 
     exportBtn.disabled = true;
     exportBtn.textContent = "Generating...";
 
     recorder.start();
-
-    const sceneDuration = 5000;
-    const totalDuration = scenes.length * sceneDuration;
 
     startTime = performance.now();
     isPlaying = true;
@@ -315,13 +615,18 @@ async function exportVideo() {
         if (!isPlaying) return;
 
         const elapsed = now - startTime;
-        const sceneIndex = Math.floor(elapsed / sceneDuration);
 
-        if (sceneIndex >= scenes.length) {
+        if (elapsed >= totalDuration) {
             stopAnimation();
+            drawScene(scenes[scenes.length - 1], 1);
             recorder.stop();
             return;
         }
+
+        const sceneIndex = Math.min(
+            Math.floor(elapsed / sceneDuration),
+            scenes.length - 1
+        );
 
         const progress = (elapsed % sceneDuration) / sceneDuration;
 
@@ -333,15 +638,17 @@ async function exportVideo() {
     animationFrame = requestAnimationFrame(recordAnimation);
 
     updateStatus(
-        "Recording video... " + Math.ceil(totalDuration / 1000) + " seconds."
+        `Recording your ${durationInput.value}-second video...`
     );
 }
 
+generateScenesBtn.addEventListener("click", createScenesFromText);
 addSceneBtn.addEventListener("click", addScene);
 previewBtn.addEventListener("click", playAnimation);
 stopBtn.addEventListener("click", stopPreview);
 exportBtn.addEventListener("click", exportVideo);
 
-drawScene(null, 0);
-addScene();
+ratioInput.addEventListener("change", setCanvasSize);
 
+setCanvasSize();
+drawScene(null, 0);

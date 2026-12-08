@@ -27,6 +27,47 @@
             <p>Write your story. Create your animated video.</p>
         </section>
 
+        <!-- VIDEO PREVIEW FIRST -->
+
+        <section class="preview-section">
+
+            <div class="section-heading">
+                <h2>Video Preview</h2>
+                <p>Your animation will appear here</p>
+            </div>
+
+            <div class="preview-wrapper">
+
+                <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+
+                <div id="clay3DContainer" style="display:none;"></div>
+
+            </div>
+
+            <div class="preview-controls">
+
+                <button type="button" id="previewBtn" class="secondary-btn">
+                    Preview Animation
+                </button>
+
+                <button type="button" id="stopBtn" class="secondary-btn">
+                    Stop
+                </button>
+
+            </div>
+
+            <button type="button" id="exportBtn" class="primary-btn">
+                Generate Video
+            </button>
+
+            <p id="statusMessage" class="status-message">
+                Ready to create your video.
+            </p>
+
+        </section>
+
+        <!-- VIDEO AND SCENE SETTINGS -->
+
         <section class="editor">
 
             <div class="section-heading">
@@ -47,19 +88,19 @@
                 <textarea
                     id="videoPrompt"
                     rows="7"
-                    placeholder="Example: Create a traditional 2D animated video about Brihadeeswarar Temple in Thanjavur. Show the temple architecture, its history, and the main deity. Use beautiful traditional illustrations and smooth camera movements."></textarea>
+                    placeholder="Write your complete video story here..."></textarea>
             </div>
 
             <div class="form-grid">
 
                 <div class="form-group">
                     <label for="videoStyle">Animation Style</label>
-                   <select id="videoStyle">
-    <option value="traditional">Traditional 2D Illustration</option>
-    <option value="storybook">Storybook Illustration</option>
-    <option value="watercolor">Watercolor Illustration</option>
-    <option value="clay3d">Clay 3D Animation</option>
-</select>
+                    <select id="videoStyle">
+                        <option value="traditional">Traditional 2D Illustration</option>
+                        <option value="storybook">Storybook Illustration</option>
+                        <option value="watercolor">Watercolor Illustration</option>
+                        <option value="clay3d">Clay 3D Animation</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -97,15 +138,12 @@
                 Create Scenes From Text
             </button>
 
-            <div class="section-heading scene-heading">
-                <h2>Generated Scenes</h2>
-                <p>Review and edit your scenes</p>
-            </div>
+            <!-- SCENE DESCRIPTION AREA -->
 
             <div id="sceneList"></div>
 
             <button type="button" id="addScene" class="secondary-btn">
-                + Add Scene Manually
+                + Add Scene
             </button>
 
             <div class="form-group upload-group">
@@ -120,54 +158,14 @@
 
         </section>
 
-        <section class="preview-section">
-
-            <div class="section-heading">
-                <h2>Video Preview</h2>
-                <p>Your animation will appear here</p>
-            </div>
-
-            <div class="preview-wrapper">
-
-    <!-- Existing 2D Canvas -->
-    <canvas id="videoCanvas" width="1080" height="1920"></canvas>
-
-    <!-- New Clay 3D Preview -->
-    <div id="clay3DContainer" style="display:none;"></div>
-
-</div>
-
-            <div class="preview-controls">
-                <button type="button" id="previewBtn" class="secondary-btn">
-                    Preview Animation
-                </button>
-
-                <button type="button" id="stopBtn" class="secondary-btn">
-                    Stop
-                </button>
-            </div>
-
-            <button type="button" id="exportBtn" class="primary-btn">
-                Generate Video
-            </button>
-
-            <p id="statusMessage" class="status-message">
-                Ready to create your video.
-            </p>
-
-        </section>
-
     </main>
 
     <footer>
         <p>ANIMATION STUDIO | Create. Animate. Share.</p>
     </footer>
 
-    <!-- Three.js 3D Library -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-
-<!-- Animation Studio JavaScript -->
-<script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+    <script src="script.js"></script>
 
 </body>
 </html>

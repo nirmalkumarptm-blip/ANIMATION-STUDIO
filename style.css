@@ -23,7 +23,7 @@ body {
 }
 
 .topbar {
-    height: 72px;
+    min-height: 72px;
     padding: 0 7%;
     display: flex;
     align-items: center;
@@ -132,6 +132,12 @@ textarea {
     color: var(--text);
     outline: none;
     font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.7;
 }
 
 input:focus,
@@ -147,6 +153,12 @@ textarea::placeholder {
 
 .scene-heading {
     margin-top: 35px;
+}
+
+#generateScenesBtn {
+    width: 100%;
+    padding: 17px;
+    margin: 5px 0 25px;
 }
 
 .scene-card {
@@ -165,7 +177,6 @@ textarea::placeholder {
 
 .scene-card textarea {
     min-height: 90px;
-    resize: vertical;
 }
 
 .scene-card input[type="file"] {
@@ -191,12 +202,17 @@ textarea::placeholder {
     border: none;
     font-size: 13px;
     margin: 5px 5px 5px 0;
+    transition: 0.2s ease;
 }
 
 .secondary-btn {
     background: var(--input);
     color: var(--text);
     border: 1px solid var(--border);
+}
+
+.secondary-btn:hover {
+    border-color: var(--accent);
 }
 
 .primary-btn {
@@ -206,6 +222,13 @@ textarea::placeholder {
 
 .primary-btn:hover {
     background: #ddff68;
+    transform: translateY(-1px);
+}
+
+.primary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .upload-group {
@@ -244,6 +267,7 @@ textarea::placeholder {
     text-align: center;
     color: var(--muted);
     font-size: 12px;
+    line-height: 1.6;
     margin-top: 15px;
 }
 
@@ -264,6 +288,10 @@ footer {
         font-size: 16px;
     }
 
+    .status {
+        font-size: 9px;
+    }
+
     .app-container {
         padding: 30px 14px;
     }
@@ -278,4 +306,3 @@ footer {
         gap: 0;
     }
 }
-

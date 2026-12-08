@@ -90,6 +90,37 @@ function splitPrompt(text, count) {
     return result.filter(Boolean);
 }
 
+
+function detectVisualType(description) {
+    const text = description.toLowerCase();
+
+    if (/temple|mandir|gopuram|shrine|worship|god|goddess/.test(text)) {
+        return "temple";
+    }
+
+    if (/village|farm|farmer|hut|rural|countryside/.test(text)) {
+        return "village";
+    }
+
+    if (/forest|jungle|tree|wildlife|woodland/.test(text)) {
+        return "forest";
+    }
+
+    if (/mountain|hill|valley|peak|waterfall/.test(text)) {
+        return "mountain";
+    }
+
+    if (/city|town|street|building|traffic|urban/.test(text)) {
+        return "city";
+    }
+
+    if (/river|lake|ocean|sea|beach|boat/.test(text)) {
+        return "water";
+    }
+
+    return "nature";
+}
+
 function createScenesFromText() {
     const prompt = promptInput.value.trim();
 
@@ -100,7 +131,6 @@ function createScenesFromText() {
     }
 
     const count = Number(sceneCountInput.value);
-
     const parts = splitPrompt(prompt, count);
 
     scenes = parts.map((description, index) => ({
@@ -109,6 +139,7 @@ function createScenesFromText() {
             ? titleInput.value.trim() || "Introduction"
             : `Scene ${index + 1}`,
         description,
+        visualType: detectVisualType(description),
         image: null
     }));
 
@@ -119,7 +150,7 @@ function createScenesFromText() {
     }
 
     updateStatus(
-        scenes.length + " scenes created from your text."
+        scenes.length + " scenes created with visual types."
     );
 }
 
@@ -351,6 +382,178 @@ function drawTemple() {
     ctx.restore();
 }
 
+
+function drawVillage() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const ground = h * 0.75;
+
+    ctx.fillStyle = "#6d9b49";
+    ctx.fillRect(0, ground, w, h - ground);
+
+    // Village houses
+    for (let i = 0; i < 3; i++) {
+        const x = w * (0.12 + i * 0.31);
+        const y = ground - h * 0.22;
+
+        ctx.fillStyle = "#e9c58c";
+        ctx.fillRect(x, y, w * 0.19, h * 0.22);
+
+        ctx.fillStyle = "#9b4932";
+        ctx.beginPath();
+        ctx.moveTo(x - 15, y);
+        ctx.lineTo(x + w * 0.095, y - h * 0.12);
+        ctx.lineTo(x + w * 0.19 + 15, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#49302a";
+        ctx.fillRect(x + w * 0.07, y + h * 0.09, w * 0.05, h * 0.13);
+    }
+
+    // Sun
+    ctx.fillStyle = "#ffd45c";
+    ctx.beginPath();
+    ctx.arc(w * 0.8, h * 0.2, h * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawForest() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.fillStyle = "#315d38";
+    ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+    for (let i = 0; i < 7; i++) {
+        const x = w * (i / 6);
+        const treeHeight = h * (0.35 + (i % 3) * 0.07);
+
+        ctx.fillStyle = "#67442d";
+        ctx.fillRect(x - w * 0.025, h * 0.68 - treeHeight * 0.35,
+            w * 0.05, treeHeight * 0.65);
+
+        ctx.fillStyle = i % 2 === 0 ? "#245b36" : "#397a42";
+
+        ctx.beginPath();
+        ctx.arc(x, h * 0.68 - treeHeight * 0.55,
+            treeHeight * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x - treeHeight * 0.18,
+            h * 0.68 - treeHeight * 0.4,
+            treeHeight * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function drawMountain() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.fillStyle = "#718b9d";
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.75);
+    ctx.lineTo(w * 0.3, h * 0.2);
+    ctx.lineTo(w * 0.52, h * 0.75);
+    ctx.fill();
+
+    ctx.fillStyle = "#536f83";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.35, h * 0.75);
+    ctx.lineTo(w * 0.7, h * 0.12);
+    ctx.lineTo(w, h * 0.75);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.7, h * 0.12);
+    ctx.lineTo(w * 0.61, h * 0.32);
+    ctx.lineTo(w * 0.72, h * 0.27);
+    ctx.lineTo(w * 0.8, h * 0.34);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#47764b";
+    ctx.fillRect(0, h * 0.75, w, h * 0.25);
+}
+
+function drawCity() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const ground = h * 0.78;
+
+    ctx.fillStyle = "#414c63";
+    ctx.fillRect(0, ground, w, h - ground);
+
+    for (let i = 0; i < 6; i++) {
+        const x = w * (i * 0.17);
+        const buildingHeight = h * (0.25 + (i % 3) * 0.12);
+
+        ctx.fillStyle = i % 2 === 0 ? "#607c99" : "#8a9eaf";
+        ctx.fillRect(x, ground - buildingHeight,
+            w * 0.14, buildingHeight);
+
+        ctx.fillStyle = "#f9d77b";
+
+        for (let j = 0; j < 3; j++) {
+            ctx.fillRect(
+                x + w * 0.025 + j * w * 0.04,
+                ground - buildingHeight + h * 0.06,
+                w * 0.018,
+                h * 0.035
+            );
+        }
+    }
+}
+
+function drawWater() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.fillStyle = "#267caa";
+    ctx.fillRect(0, h * 0.48, w, h * 0.52);
+
+    ctx.fillStyle = "#8bd5e8";
+
+    for (let i = 0; i < 5; i++) {
+        const y = h * (0.57 + i * 0.08);
+
+        ctx.fillRect(w * 0.1, y, w * 0.28, h * 0.009);
+        ctx.fillRect(w * 0.58, y, w * 0.25, h * 0.009);
+    }
+
+    ctx.fillStyle = "#ffe17a";
+    ctx.beginPath();
+    ctx.arc(w * 0.75, h * 0.2, h * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawNature() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.fillStyle = "#6caa70";
+    ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+    ctx.fillStyle = "#397b47";
+
+    for (let i = 0; i < 5; i++) {
+        const x = w * (0.1 + i * 0.2);
+
+        ctx.beginPath();
+        ctx.arc(x, h * 0.65, h * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#704b32";
+        ctx.fillRect(x - w * 0.015, h * 0.65, w * 0.03, h * 0.13);
+
+        ctx.fillStyle = "#397b47";
+    }
+}
+
+
 function drawDecorations(progress) {
     const width = canvas.width;
     const height = canvas.height;
@@ -429,6 +632,7 @@ function drawText(scene) {
     });
 }
 
+
 function drawScene(scene, progress = 0) {
     const width = canvas.width;
     const height = canvas.height;
@@ -465,7 +669,34 @@ function drawScene(scene, progress = 0) {
         ctx.scale(zoom, zoom);
         ctx.translate(-width / 2, -height / 2);
 
-        drawTemple();
+        switch (scene?.visualType || "nature") {
+            case "temple":
+                drawTemple();
+                break;
+
+            case "village":
+                drawVillage();
+                break;
+
+            case "forest":
+                drawForest();
+                break;
+
+            case "mountain":
+                drawMountain();
+                break;
+
+            case "city":
+                drawCity();
+                break;
+
+            case "water":
+                drawWater();
+                break;
+
+            default:
+                drawNature();
+        }
 
         ctx.restore();
     }
@@ -475,6 +706,7 @@ function drawScene(scene, progress = 0) {
 
     ctx.restore();
 }
+
 
 function stopAnimation() {
     isPlaying = false;

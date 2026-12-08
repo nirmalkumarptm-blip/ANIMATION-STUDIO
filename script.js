@@ -989,7 +989,6 @@ if (/temple|worship|prayer|pray/.test(characterText)) {
 
 drawCharacter(progress, characterColor);
 
-drawDecorations(progress);
 drawText(scene);
 
 ctx.restore();

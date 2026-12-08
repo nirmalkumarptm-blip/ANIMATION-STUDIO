@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101422">
 
-    <title>ANIMATION STUDIO</title>
+    <title>ANIMATION STUDIO | Text to Video</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,32 +15,41 @@
 
     <header class="topbar">
         <div class="brand">ANIMATION <span>STUDIO</span></div>
-        <div class="status">VIDEO CREATOR</div>
+        <div class="status">TEXT TO VIDEO</div>
     </header>
 
     <main class="app-container">
 
         <section class="welcome">
-            <p class="eyebrow">CREATIVE VIDEO WORKSPACE</p>
-            <h1>Create Your <span>Animation</span></h1>
-            <p>Turn your stories into beautiful animated videos.</p>
+            <p class="eyebrow">YOUR CREATIVE AI WORKSPACE</p>
+            <h1>Turn Text Into <span>Animation</span></h1>
+            <p>Write your story. Create your animated video.</p>
         </section>
 
         <section class="editor">
 
             <div class="section-heading">
-                <h2>Video Settings</h2>
-                <p>Configure your next video</p>
+                <h2>Describe Your Video</h2>
+                <p>Enter your story or video idea below</p>
+            </div>
+
+            <div class="form-group">
+                <label for="videoTitle">Video Title</label>
+                <input
+                    id="videoTitle"
+                    type="text"
+                    placeholder="Example: Famous Temples of Tamil Nadu">
+            </div>
+
+            <div class="form-group">
+                <label for="videoPrompt">Your Text Prompt</label>
+                <textarea
+                    id="videoPrompt"
+                    rows="7"
+                    placeholder="Example: Create a traditional 2D animated video about Brihadeeswarar Temple in Thanjavur. Show the temple architecture, its history, and the main deity. Use beautiful traditional illustrations and smooth camera movements."></textarea>
             </div>
 
             <div class="form-grid">
-
-                <div class="form-group">
-                    <label for="videoTitle">Video Title</label>
-                    <input id="videoTitle"
-                        type="text"
-                        placeholder="Tamil Nadu Famous Temples">
-                </div>
 
                 <div class="form-group">
                     <label for="videoStyle">Animation Style</label>
@@ -70,17 +79,31 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="sceneCount">Number of Scenes</label>
+                    <select id="sceneCount">
+                        <option value="3">3 Scenes</option>
+                        <option value="5" selected>5 Scenes</option>
+                        <option value="8">8 Scenes</option>
+                        <option value="10">10 Scenes</option>
+                    </select>
+                </div>
+
             </div>
 
+            <button type="button" id="generateScenesBtn" class="primary-btn">
+                Create Scenes From Text
+            </button>
+
             <div class="section-heading scene-heading">
-                <h2>Animation Scene</h2>
-                <p>Add your story and temple details</p>
+                <h2>Generated Scenes</h2>
+                <p>Review and edit your scenes</p>
             </div>
 
             <div id="sceneList"></div>
 
             <button type="button" id="addScene" class="secondary-btn">
-                + Add New Scene
+                + Add Scene Manually
             </button>
 
             <div class="form-group upload-group">
@@ -98,7 +121,7 @@
         <section class="preview-section">
 
             <div class="section-heading">
-                <h2>Live Preview</h2>
+                <h2>Video Preview</h2>
                 <p>Your animation will appear here</p>
             </div>
 
@@ -107,16 +130,16 @@
             </div>
 
             <div class="preview-controls">
-                <button id="previewBtn" class="secondary-btn">
+                <button type="button" id="previewBtn" class="secondary-btn">
                     Preview Animation
                 </button>
 
-                <button id="stopBtn" class="secondary-btn">
+                <button type="button" id="stopBtn" class="secondary-btn">
                     Stop
                 </button>
             </div>
 
-            <button id="exportBtn" class="primary-btn">
+            <button type="button" id="exportBtn" class="primary-btn">
                 Generate Video
             </button>
 
@@ -136,4 +159,3 @@
 
 </body>
 </html>
-

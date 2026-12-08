@@ -1009,18 +1009,18 @@ function playAnimation() {
     stopAnimation();
 
     // LOW RESOLUTION PREVIEW
-    const ratio = ratioInput.value;
+const ratio = ratioInput.value;
 
-    if (ratio === "16:9") {
-        canvas.width = 960;
-        canvas.height = 540;
-    } else if (ratio === "1:1") {
-        canvas.width = 540;
-        canvas.height = 540;
-    } else {
-        canvas.width = 540;
-        canvas.height = 960;
-    }
+if (ratio === "16:9") {
+    canvas.width = 640;
+    canvas.height = 360;
+} else if (ratio === "1:1") {
+    canvas.width = 360;
+    canvas.height = 360;
+} else {
+    canvas.width = 360;
+    canvas.height = 640;
+}
 
     const totalDuration = Number(durationInput.value) * 1000;
     const sceneDuration = totalDuration / scenes.length;

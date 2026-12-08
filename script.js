@@ -554,6 +554,118 @@ function drawNature() {
 }
 
 
+function drawCharacter(progress = 0, outfitColor = "#2878ff") {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const scale = Math.min(w, h) / 700;
+
+    const x = w * 0.72;
+    const y = h * 0.80;
+
+    const walk = Math.sin(progress * Math.PI * 4) * 0.35;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 45, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.strokeStyle = "#303746";
+    ctx.lineWidth = 13;
+    ctx.lineCap = "round";
+
+    ctx.save();
+    ctx.translate(-12, -55);
+    ctx.rotate(walk);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-5, 48);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(12, -55);
+    ctx.rotate(-walk);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(5, 48);
+    ctx.stroke();
+    ctx.restore();
+
+    // Shoes
+    ctx.fillStyle = "#202735";
+    ctx.beginPath();
+    ctx.ellipse(-18, -3, 16, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(18, -3, 16, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = outfitColor;
+    ctx.beginPath();
+    ctx.roundRect(-25, -125, 50, 75, 12);
+    ctx.fill();
+
+    // Arms
+    ctx.strokeStyle = "#b97850";
+    ctx.lineWidth = 11;
+
+    ctx.save();
+    ctx.translate(-23, -112);
+    ctx.rotate(-walk);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-12, 42);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(23, -112);
+    ctx.rotate(walk);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(12, 42);
+    ctx.stroke();
+    ctx.restore();
+
+    // Neck
+    ctx.fillStyle = "#b97850";
+    ctx.fillRect(-7, -140, 14, 18);
+
+    // Face
+    ctx.fillStyle = "#c98d68";
+    ctx.beginPath();
+    ctx.arc(0, -158, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = "#29201c";
+    ctx.beginPath();
+    ctx.arc(0, -168, 25, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#211b18";
+    ctx.beginPath();
+    ctx.arc(-9, -158, 2.5, 0, Math.PI * 2);
+    ctx.arc(9, -158, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Smile
+    ctx.strokeStyle = "#713e32";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -151, 8, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
 function drawDecorations(progress) {
     const width = canvas.width;
     const height = canvas.height;
@@ -633,6 +745,7 @@ function drawText(scene) {
 }
 
 
+
 function drawScene(scene, progress = 0) {
     const width = canvas.width;
     const height = canvas.height;
@@ -673,33 +786,30 @@ function drawScene(scene, progress = 0) {
             case "temple":
                 drawTemple();
                 break;
-
             case "village":
                 drawVillage();
                 break;
-
             case "forest":
                 drawForest();
                 break;
-
             case "mountain":
                 drawMountain();
                 break;
-
             case "city":
                 drawCity();
                 break;
-
             case "water":
                 drawWater();
                 break;
-
             default:
                 drawNature();
         }
 
         ctx.restore();
     }
+
+    // Animated human character
+    drawCharacter(progress);
 
     drawDecorations(progress);
     drawText(scene);

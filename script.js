@@ -558,10 +558,10 @@ function drawCharacter(progress = 0, outfitColor = "#2878ff") {
     const w = canvas.width;
     const h = canvas.height;
 
-    const scale = Math.min(w, h) / 700;
+    const scale = Math.min(w, h) / 500;
 
-    const x = w * 0.72;
-    const y = h * 0.80;
+const x = w * 0.50;
+const y = h * 0.78;
 
     const walk = Math.sin(progress * Math.PI * 4) * 0.35;
 

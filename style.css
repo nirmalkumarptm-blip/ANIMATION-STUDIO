@@ -1,41 +1,95 @@
 
+/* =====================================================
+   ANIMATION STUDIO
+   CINEMATIC 3D MOVIE CREATOR
+   Complete Responsive Stylesheet
+===================================================== */
+
+:root {
+    --bg: #101422;
+    --card: #1b2133;
+    --input: #272b3b;
+    --white: #ffffff;
+    --accent: #c8ff00;
+
+    --muted: #a5adbf;
+    --border: rgba(255, 255, 255, 0.09);
+    --accent-soft: rgba(200, 255, 0, 0.09);
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+
+    --radius: 16px;
+    --transition: 0.25s ease;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-:root {
-    --bg: #101422;
-    --card: #1b2133;
-    --input: #272b3b;
-    --text: #ffffff;
-    --muted: #a6adbd;
-    --accent: #c8ff00;
-    --border: #343b50;
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
     min-height: 100vh;
+    background: var(--bg);
+    color: var(--white);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
 }
 
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+/* =====================================================
+   TOP NAVIGATION
+===================================================== */
+
 .topbar {
+    width: 100%;
     min-height: 72px;
-    padding: 0 7%;
+    padding: 15px 6%;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    background: rgba(16, 20, 34, 0.95);
     border-bottom: 1px solid var(--border);
-    background: #151a2a;
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(14px);
 }
 
 .brand {
     font-size: 21px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 900;
+    letter-spacing: 2px;
 }
 
 .brand span {
@@ -45,29 +99,38 @@ body {
 .status {
     color: var(--accent);
     font-size: 11px;
+    font-weight: 700;
     letter-spacing: 2px;
 }
 
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
 .app-container {
-    max-width: 1100px;
+    width: min(1200px, 92%);
     margin: auto;
-    padding: 45px 20px;
+    padding: 35px 0 70px;
 }
 
 .welcome {
-    margin-bottom: 35px;
+    text-align: center;
+    padding: 42px 15px 38px;
 }
 
 .eyebrow {
     color: var(--accent);
     font-size: 11px;
+    font-weight: 800;
     letter-spacing: 3px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .welcome h1 {
-    font-size: clamp(30px, 5vw, 48px);
-    margin-bottom: 12px;
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1.15;
+    font-weight: 900;
+    margin-bottom: 17px;
 }
 
 .welcome h1 span {
@@ -75,26 +138,34 @@ body {
 }
 
 .welcome > p:last-child {
+    max-width: 650px;
+    margin: auto;
     color: var(--muted);
-    line-height: 1.6;
+    font-size: 15px;
 }
 
-.editor,
-.preview-section {
+/* =====================================================
+   COMMON SECTION STYLES
+===================================================== */
+
+.preview-section,
+.editor {
     background: var(--card);
-    padding: 28px;
     border: 1px solid var(--border);
-    border-radius: 16px;
-    margin-bottom: 25px;
+    border-radius: 22px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
 }
 
 .section-heading {
-    margin-bottom: 23px;
+    margin-bottom: 22px;
 }
 
 .section-heading h2 {
     font-size: 21px;
-    margin-bottom: 7px;
+    font-weight: 800;
+    margin-bottom: 5px;
 }
 
 .section-heading p {
@@ -102,186 +173,488 @@ body {
     font-size: 13px;
 }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 22px;
-}
+/* =====================================================
+   MOVIE PREVIEW
+===================================================== */
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    color: #e5e9f2;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-input,
-select,
-textarea {
-    width: 100%;
-    padding: 14px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
-    background: var(--input);
-    color: var(--text);
-    outline: none;
-    font-size: 14px;
-    font-family: Arial, sans-serif;
-}
-
-textarea {
-    resize: vertical;
-    line-height: 1.7;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: var(--accent);
-}
-
-input::placeholder,
-textarea::placeholder {
-    color: #858da1;
-}
-
-.scene-heading {
-    margin-top: 35px;
-}
-
-#generateScenesBtn {
-    width: 100%;
-    padding: 17px;
-    margin: 5px 0 25px;
-}
-
-.scene-card {
-    padding: 20px;
-    background: #151a2a;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 16px;
-}
-
-.scene-card h3 {
-    font-size: 15px;
-    margin-bottom: 16px;
-    color: var(--accent);
-}
-
-.scene-card textarea {
-    min-height: 90px;
-}
-
-.scene-card input[type="file"] {
-    font-size: 12px;
-}
-
-.scene-card .remove-btn {
-    background: #3b2430;
-    color: #ff9cae;
-    border: 1px solid #6c3545;
-    padding: 9px 14px;
-    border-radius: 7px;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-.secondary-btn,
-.primary-btn {
-    padding: 13px 20px;
-    border-radius: 9px;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    font-size: 13px;
-    margin: 5px 5px 5px 0;
-    transition: 0.2s ease;
-}
-
-.secondary-btn {
-    background: var(--input);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-.secondary-btn:hover {
-    border-color: var(--accent);
-}
-
-.primary-btn {
-    background: var(--accent);
-    color: #101422;
-}
-
-.primary-btn:hover {
-    background: #ddff68;
-    transform: translateY(-1px);
-}
-
-.primary-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.upload-group {
-    margin-top: 25px;
+.preview-section {
+    text-align: center;
 }
 
 .preview-wrapper {
+    position: relative;
     width: 100%;
-    max-width: 320px;
-    margin: auto;
+    min-height: 250px;
+    max-height: 750px;
+
+    margin: 0 auto 22px;
+
     background: #080b13;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid rgba(200, 255, 0, 0.18);
+    border-radius: 16px;
     overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 #videoCanvas {
     display: block;
     width: 100%;
+    max-width: 100%;
     height: auto;
+    max-height: 750px;
+    object-fit: contain;
+    background: #080b13;
 }
 
+#clay3DContainer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: none;
+    background: #080b13;
+}
+
+#clay3DContainer canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    outline: none;
+}
+
+/* =====================================================
+   PREVIEW BUTTONS
+===================================================== */
+
 .preview-controls {
-    text-align: center;
-    margin: 18px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.primary-btn,
+.secondary-btn {
+    min-height: 46px;
+    padding: 12px 23px;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+
+    transition: var(--transition);
+}
+
+.primary-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: 1px solid var(--accent);
+}
+
+.primary-btn:hover {
+    background: #dcff65;
+    border-color: #dcff65;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(200, 255, 0, 0.16);
+}
+
+.secondary-btn {
+    background: var(--input);
+    color: var(--white);
+    border: 1px solid var(--border);
+}
+
+.secondary-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
 }
 
 #exportBtn {
-    display: block;
-    width: 100%;
-    padding: 17px;
-    margin-top: 18px;
+    width: min(100%, 350px);
+    min-height: 52px;
+    font-size: 15px;
 }
 
 .status-message {
-    text-align: center;
+    margin-top: 15px;
     color: var(--muted);
     font-size: 12px;
-    line-height: 1.6;
-    margin-top: 15px;
+    min-height: 20px;
+    overflow-wrap: anywhere;
 }
+
+/* =====================================================
+   EDITOR
+===================================================== */
+
+.editor {
+    padding: 30px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    min-width: 0;
+
+    background: var(--input);
+    color: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    padding: 13px 15px;
+    font-size: 13px;
+
+    transition: var(--transition);
+}
+
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover {
+    border-color: rgba(200, 255, 0, 0.35);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(200, 255, 0, 0.07);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #8790a4;
+}
+
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+.form-group select option {
+    background: var(--input);
+    color: var(--white);
+}
+
+/* =====================================================
+   FORM GRID
+===================================================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+/* =====================================================
+   CINEMATIC SETTINGS
+===================================================== */
+
+.cinematic-settings {
+    margin: 30px 0;
+    padding: 23px;
+
+    background: rgba(16, 20, 34, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.cinematic-settings .section-heading {
+    margin-bottom: 20px;
+}
+
+.cinematic-settings .section-heading h2 {
+    color: var(--accent);
+}
+
+/* =====================================================
+   SCENE DIRECTOR
+===================================================== */
+
+.full-btn {
+    width: 100%;
+    margin: 8px 0 25px;
+}
+
+#sceneList {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.scene-card,
+.scene-item,
+.scene-editor-card {
+    background: rgba(16, 20, 34, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: var(--transition);
+}
+
+.scene-card:hover,
+.scene-item:hover,
+.scene-editor-card:hover {
+    border-color: rgba(200, 255, 0, 0.35);
+}
+
+.scene-card h3,
+.scene-item h3,
+.scene-editor-card h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.scene-card input,
+.scene-card textarea,
+.scene-card select,
+.scene-item input,
+.scene-item textarea,
+.scene-item select,
+.scene-editor-card input,
+.scene-editor-card textarea,
+.scene-editor-card select {
+    width: 100%;
+    background: var(--input);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.scene-card textarea,
+.scene-item textarea,
+.scene-editor-card textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.scene-card button,
+.scene-item button,
+.scene-editor-card button {
+    margin: 4px 5px 4px 0;
+}
+
+#addScene {
+    width: 100%;
+    margin: 5px 0 30px;
+    border-style: dashed;
+    border-color: rgba(200, 255, 0, 0.35);
+}
+
+/* =====================================================
+   3D MODEL LIBRARY
+===================================================== */
+
+.asset-section {
+    margin-top: 20px;
+    padding: 24px;
+
+    background: rgba(16, 20, 34, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.asset-section .section-heading h2 {
+    color: var(--accent);
+}
+
+#assetLibraryMount {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+#assetLibraryMount > div,
+#assetLibraryMount > section {
+    min-width: 0;
+}
+
+#assetLibraryMount input,
+#assetLibraryMount select,
+#assetLibraryMount button {
+    max-width: 100%;
+}
+
+.asset-section input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.asset-note {
+    margin-top: 17px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =====================================================
+   AUDIO SETTINGS
+===================================================== */
+
+.audio-section {
+    margin-top: 30px;
+    padding: 24px;
+
+    background: rgba(16, 20, 34, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.audio-section .section-heading h2 {
+    color: var(--accent);
+}
+
+.upload-group input[type="file"] {
+    cursor: pointer;
+    padding: 12px;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
 
 footer {
-    padding: 25px;
     text-align: center;
+    padding: 25px 15px;
     border-top: 1px solid var(--border);
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
 }
 
-@media (max-width: 650px) {
+/* =====================================================
+   SCROLLBAR
+===================================================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3a4257;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #59647e;
+}
+
+/* =====================================================
+   RESPONSIVE - TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+
     .topbar {
-        padding: 0 18px;
+        padding: 13px 4%;
+        min-height: 62px;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .status {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .app-container {
+        width: 94%;
+        padding-top: 20px;
+    }
+
+    .welcome {
+        padding: 35px 8px 28px;
+    }
+
+    .welcome h1 {
+        font-size: 34px;
+    }
+
+    .preview-section,
+    .editor {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .preview-wrapper {
+        min-height: 220px;
+    }
+
+    .cinematic-settings,
+    .asset-section,
+    .audio-section {
+        padding: 18px;
+    }
+
+    .form-grid {
+        gap: 0 13px;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE - MOBILE
+===================================================== */
+
+@media (max-width: 520px) {
+
+    .topbar {
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 10px;
     }
 
     .brand {
@@ -289,64 +662,120 @@ footer {
     }
 
     .status {
-        font-size: 9px;
+        font-size: 8px;
     }
 
     .app-container {
-        padding: 30px 14px;
+        width: 94%;
+        padding: 15px 0 40px;
     }
 
-    .editor,
-    .preview-section {
-        padding: 19px;
+    .welcome {
+        padding: 30px 5px 25px;
+    }
+
+    .welcome h1 {
+        font-size: 29px;
+    }
+
+    .welcome > p:last-child {
+        font-size: 12px;
+    }
+
+    .preview-section,
+    .editor {
+        padding: 15px;
+        margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
+    }
+
+    .preview-wrapper {
+        min-height: 180px;
+        border-radius: 11px;
+    }
+
+    #videoCanvas {
+        max-height: 570px;
+    }
+
+    .preview-controls {
+        gap: 8px;
+    }
+
+    .preview-controls button {
+        flex: 1;
+        min-width: 0;
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    #exportBtn {
+        min-height: 48px;
+        font-size: 13px;
     }
 
     .form-grid {
         grid-template-columns: 1fr;
         gap: 0;
     }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .cinematic-settings,
+    .asset-section,
+    .audio-section {
+        padding: 14px;
+        margin-top: 20px;
+    }
+
+    #assetLibraryMount {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-card,
+    .scene-item,
+    .scene-editor-card {
+        padding: 14px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        min-height: 43px;
+        padding: 10px 15px;
+        font-size: 12px;
+    }
+
+    footer {
+        font-size: 9px;
+    }
 }
 
+/* =====================================================
+   ACCESSIBILITY / REDUCED MOTION
+===================================================== */
 
-/* CINEMATIC 3D PREVIEW */
-
-.preview-wrapper {
-    width: 100%;
-    max-width: 360px;
-    margin: auto;
-    position: relative;
-    background: #080b13;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    aspect-ratio: 9 / 16;
-}
-
-#videoCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-#clay3DContainer {
-    display: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #101422;
-}
-
-#clay3DContainer canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-@media (max-width: 650px) {
-    .preview-wrapper {
-        max-width: 100%;
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }

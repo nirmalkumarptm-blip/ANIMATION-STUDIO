@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101422">
 
-    <title>ANIMATION STUDIO | Realistic Cinematic 3D</title>
+    <title>ANIMATION STUDIO | Cinematic 3D Movie Creator</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:,">
@@ -14,154 +14,195 @@
 
 <body>
 
-    <header class="topbar">
-        <div class="brand">ANIMATION <span>STUDIO</span></div>
-        <div class="status">TEXT TO VIDEO</div>
-    </header>
+<header class="topbar">
+    <div class="brand">ANIMATION <span>STUDIO</span></div>
+    <div class="status">CINEMATIC 3D WORKSPACE</div>
+</header>
 
-    <main class="app-container">
+<main class="app-container">
 
-        <section class="welcome">
-            <p class="eyebrow">YOUR CREATIVE AI WORKSPACE</p>
-            <h1>Turn Text Into <span>Animation</span></h1>
-            <p>Create realistic cinematic 3D animated stories.</p>
-        </section>
+    <section class="welcome">
+        <p class="eyebrow">YOUR CREATIVE MOVIE WORKSPACE</p>
+        <h1>Turn Stories Into <span>Cinematic Worlds</span></h1>
+        <p>Create animated historical stories with moving characters, cinematic cameras and detailed 3D environments.</p>
+    </section>
 
-        <!-- VIDEO PREVIEW -->
+    <!-- VIDEO PREVIEW -->
 
-        <section class="preview-section">
+    <section class="preview-section">
 
-            <div class="section-heading">
-                <h2>Video Preview</h2>
-                <p>Your cinematic animation will appear here</p>
-            </div>
+        <div class="section-heading">
+            <h2>Movie Preview</h2>
+            <p>Preview your story with cinematic camera movements.</p>
+        </div>
 
-            <div class="preview-wrapper">
+        <div class="preview-wrapper">
+            <canvas id="videoCanvas" width="540" height="960"></canvas>
+            <div id="clay3DContainer"></div>
+        </div>
 
-    <canvas id="videoCanvas" width="1080" height="1920"></canvas>
-
-    <div id="clay3DContainer"></div>
-
-</div>
-
-            <div class="preview-controls">
-
-                <button type="button" id="previewBtn" class="secondary-btn">
-                    Preview Animation
-                </button>
-
-                <button type="button" id="stopBtn" class="secondary-btn">
-                    Stop
-                </button>
-
-            </div>
-
-            <button type="button" id="exportBtn" class="primary-btn">
-                Generate Video
+        <div class="preview-controls">
+            <button type="button" id="previewBtn" class="secondary-btn">
+                Preview Movie
             </button>
 
-            <p id="statusMessage" class="status-message">
-                Ready to create your video.
-            </p>
+            <button type="button" id="stopBtn" class="secondary-btn">
+                Stop
+            </button>
+        </div>
 
-        </section>
+        <button type="button" id="exportBtn" class="primary-btn">
+            Generate Video
+        </button>
 
-        <!-- VIDEO SETTINGS -->
+        <p id="statusMessage" class="status-message">
+            Ready to create your cinematic story.
+        </p>
 
-        <section class="editor">
+    </section>
+
+    <!-- STORY EDITOR -->
+
+    <section class="editor">
+
+        <div class="section-heading">
+            <h2>Story Director</h2>
+            <p>Describe the story. The scene director will organize it into shots.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="videoTitle">Movie Title</label>
+            <input
+                id="videoTitle"
+                type="text"
+                placeholder="Example: The Rise of the Chola Empire">
+        </div>
+
+        <div class="form-group">
+            <label for="videoPrompt">Complete Story</label>
+            <textarea
+                id="videoPrompt"
+                rows="9"
+                placeholder="Describe your complete story here. Include characters, locations, actions and important events."></textarea>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="videoStyle">Animation Style</label>
+                <select id="videoStyle">
+                    <option value="traditional">Traditional 2D Illustration</option>
+                    <option value="storybook">Storybook Illustration</option>
+                    <option value="watercolor">Watercolor Illustration</option>
+                    <option value="realistic3d" selected>Realistic Cinematic 3D</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="videoDuration">Movie Duration</label>
+                <select id="videoDuration">
+                    <option value="30">30 Seconds</option>
+                    <option value="60" selected>60 Seconds</option>
+                    <option value="90">90 Seconds</option>
+                    <option value="120">120 Seconds</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="videoRatio">Video Ratio</label>
+                <select id="videoRatio">
+                    <option value="9:16">9:16 - YouTube Shorts</option>
+                    <option value="16:9">16:9 - YouTube</option>
+                    <option value="1:1">1:1 - Square</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sceneCount">Number of Scenes</label>
+                <select id="sceneCount">
+                    <option value="3">3 Scenes</option>
+                    <option value="5" selected>5 Scenes</option>
+                    <option value="8">8 Scenes</option>
+                    <option value="10">10 Scenes</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- CINEMATIC CAMERA SETTINGS -->
+
+        <div class="cinematic-settings">
 
             <div class="section-heading">
-                <h2>Describe Your Video</h2>
-                <p>Enter your story or video idea below</p>
-            </div>
-
-            <div class="form-group">
-                <label for="videoTitle">Video Title</label>
-                <input
-                    id="videoTitle"
-                    type="text"
-                    placeholder="Example: The Great Chola Empire">
-            </div>
-
-            <div class="form-group">
-                <label for="videoPrompt">Your Text Prompt</label>
-                <textarea
-                    id="videoPrompt"
-                    rows="7"
-                    placeholder="Write your complete video story here..."></textarea>
+                <h2>Camera Director</h2>
+                <p>Choose automatic movie-style camera direction or a preferred shot.</p>
             </div>
 
             <div class="form-grid">
 
                 <div class="form-group">
-                    <label for="videoStyle">Animation Style</label>
-
-                    <select id="videoStyle">
-                        <option value="traditional">
-                            Traditional 2D Illustration
-                        </option>
-
-                        <option value="storybook">
-                            Storybook Illustration
-                        </option>
-
-                        <option value="watercolor">
-                            Watercolor Illustration
-                        </option>
-
-                        <option value="realistic3d" selected>
-                            Realistic Cinematic 3D
-                        </option>
+                    <label for="cameraMode">Camera Direction</label>
+                    <select id="cameraMode">
+                        <option value="auto" selected>Automatic Cinematic Shots</option>
+                        <option value="drone">Drone / Aerial Shot</option>
+                        <option value="wide">Wide Establishing Shot</option>
+                        <option value="close">Close-up Shot</option>
+                        <option value="low">Low-angle Shot</option>
+                        <option value="tracking">Tracking Shot</option>
+                        <option value="orbit">Orbit Shot</option>
+                        <option value="overShoulder">Over-the-shoulder Shot</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="videoDuration">Video Duration</label>
-
-                    <select id="videoDuration">
-                        <option value="30">30 Seconds</option>
-                        <option value="60" selected>60 Seconds</option>
-                        <option value="90">90 Seconds</option>
-                        <option value="120">120 Seconds</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="videoRatio">Video Ratio</label>
-
-                    <select id="videoRatio">
-                        <option value="9:16">9:16 - YouTube Shorts</option>
-                        <option value="16:9">16:9 - YouTube</option>
-                        <option value="1:1">1:1 - Square</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="sceneCount">Number of Scenes</label>
-
-                    <select id="sceneCount">
-                        <option value="3">3 Scenes</option>
-                        <option value="5" selected>5 Scenes</option>
-                        <option value="8">8 Scenes</option>
-                        <option value="10">10 Scenes</option>
+                    <label for="renderQuality">Render Quality</label>
+                    <select id="renderQuality">
+                        <option value="performance">Performance Preview</option>
+                        <option value="balanced" selected>Balanced</option>
+                        <option value="high">High Quality</option>
                     </select>
                 </div>
 
             </div>
 
-            <button type="button" id="generateScenesBtn" class="primary-btn">
-                Create Scenes From Text
-            </button>
+        </div>
 
-            <!-- SCENE EDITOR -->
+        <button type="button" id="generateScenesBtn" class="primary-btn full-btn">
+            Create Movie Scenes
+        </button>
 
-            <div id="sceneList"></div>
+        <!-- SCENE EDITOR -->
 
-            <button type="button" id="addScene" class="secondary-btn">
-                + Add Scene
-            </button>
+        <div id="sceneList"></div>
 
-            <!-- AUDIO SETTINGS -->
+        <button type="button" id="addScene" class="secondary-btn">
+            + Add Scene
+        </button>
+
+        <!-- 3D MODEL LIBRARY -->
+
+        <section id="assetLibrarySection" class="asset-section">
+            <div class="section-heading">
+                <h2>3D Model Library</h2>
+                <p>Import your own detailed 3D models for realistic characters and environments.</p>
+            </div>
+
+            <div id="assetLibraryMount"></div>
+
+            <p class="asset-note">
+                Supported formats: GLB and GLTF. GLTF files may require their related texture files.
+                Models are stored in this browser session.
+            </p>
+        </section>
+
+        <!-- AUDIO -->
+
+        <div class="audio-section">
+
+            <div class="section-heading">
+                <h2>Audio Settings</h2>
+                <p>Add voice-over and background music.</p>
+            </div>
 
             <div class="form-group upload-group">
                 <label for="voiceUpload">Voice-over Audio (Optional)</label>
@@ -173,19 +214,21 @@
                 <input id="musicUpload" type="file" accept="audio/*">
             </div>
 
-        </section>
+        </div>
 
-    </main>
+    </section>
 
-    <footer>
-        <p>ANIMATION STUDIO | Create. Animate. Share.</p>
-    </footer>
+</main>
 
-    <!-- THREE.JS 3D ENGINE -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<footer>
+    <p>ANIMATION STUDIO | Create. Animate. Tell Your Story.</p>
+</footer>
 
-    <!-- MAIN ANIMATION SCRIPT -->
-    <script src="script.js"></script>
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+<!-- MAIN ENGINE -->
+<script src="script.js"></script>
 
 </body>
 </html>

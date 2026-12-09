@@ -307,24 +307,46 @@ footer {
     }
 }
 
-/* CLAY 3D PREVIEW */
 
-#clay3DContainer {
+/* CINEMATIC 3D PREVIEW */
+
+.preview-wrapper {
     width: 100%;
-    aspect-ratio: 9 / 16;
+    max-width: 360px;
+    margin: auto;
     position: relative;
+    background: #080b13;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
-    background: #101422;
-    border-radius: 14px;
-}
-
-#clay3DContainer canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
+    aspect-ratio: 9 / 16;
 }
 
 #videoCanvas {
-    max-width: 100%;
-    height: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#clay3DContainer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #101422;
+}
+
+#clay3DContainer canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 650px) {
+    .preview-wrapper {
+        max-width: 100%;
+    }
 }

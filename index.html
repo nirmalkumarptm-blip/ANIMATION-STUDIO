@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101422">
 
-    <title>ANIMATION STUDIO | Text to Video</title>
+    <title>ANIMATION STUDIO | Realistic Cinematic 3D</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:,">
@@ -24,22 +24,23 @@
         <section class="welcome">
             <p class="eyebrow">YOUR CREATIVE AI WORKSPACE</p>
             <h1>Turn Text Into <span>Animation</span></h1>
-            <p>Write your story. Create your animated video.</p>
+            <p>Create realistic cinematic 3D animated stories.</p>
         </section>
 
-        <!-- VIDEO PREVIEW FIRST -->
+        <!-- VIDEO PREVIEW -->
 
         <section class="preview-section">
 
             <div class="section-heading">
                 <h2>Video Preview</h2>
-                <p>Your animation will appear here</p>
+                <p>Your cinematic animation will appear here</p>
             </div>
 
             <div class="preview-wrapper">
 
                 <canvas id="videoCanvas" width="1080" height="1920"></canvas>
 
+                <!-- 3D PREVIEW CONTAINER -->
                 <div id="clay3DContainer" style="display:none;"></div>
 
             </div>
@@ -66,7 +67,7 @@
 
         </section>
 
-        <!-- VIDEO AND SCENE SETTINGS -->
+        <!-- VIDEO SETTINGS -->
 
         <section class="editor">
 
@@ -80,7 +81,7 @@
                 <input
                     id="videoTitle"
                     type="text"
-                    placeholder="Example: Famous Temples of Tamil Nadu">
+                    placeholder="Example: The Great Chola Empire">
             </div>
 
             <div class="form-group">
@@ -95,16 +96,29 @@
 
                 <div class="form-group">
                     <label for="videoStyle">Animation Style</label>
+
                     <select id="videoStyle">
-                        <option value="traditional">Traditional 2D Illustration</option>
-                        <option value="storybook">Storybook Illustration</option>
-                        <option value="watercolor">Watercolor Illustration</option>
-                        <option value="clay3d">Clay 3D Animation</option>
+                        <option value="traditional">
+                            Traditional 2D Illustration
+                        </option>
+
+                        <option value="storybook">
+                            Storybook Illustration
+                        </option>
+
+                        <option value="watercolor">
+                            Watercolor Illustration
+                        </option>
+
+                        <option value="realistic3d" selected>
+                            Realistic Cinematic 3D
+                        </option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label for="videoDuration">Video Duration</label>
+
                     <select id="videoDuration">
                         <option value="30">30 Seconds</option>
                         <option value="60" selected>60 Seconds</option>
@@ -115,6 +129,7 @@
 
                 <div class="form-group">
                     <label for="videoRatio">Video Ratio</label>
+
                     <select id="videoRatio">
                         <option value="9:16">9:16 - YouTube Shorts</option>
                         <option value="16:9">16:9 - YouTube</option>
@@ -124,6 +139,7 @@
 
                 <div class="form-group">
                     <label for="sceneCount">Number of Scenes</label>
+
                     <select id="sceneCount">
                         <option value="3">3 Scenes</option>
                         <option value="5" selected>5 Scenes</option>
@@ -138,13 +154,15 @@
                 Create Scenes From Text
             </button>
 
-            <!-- SCENE DESCRIPTION AREA -->
+            <!-- SCENE EDITOR -->
 
             <div id="sceneList"></div>
 
             <button type="button" id="addScene" class="secondary-btn">
                 + Add Scene
             </button>
+
+            <!-- AUDIO SETTINGS -->
 
             <div class="form-group upload-group">
                 <label for="voiceUpload">Voice-over Audio (Optional)</label>
@@ -164,7 +182,10 @@
         <p>ANIMATION STUDIO | Create. Animate. Share.</p>
     </footer>
 
+    <!-- THREE.JS 3D ENGINE -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+    <!-- MAIN ANIMATION SCRIPT -->
     <script src="script.js"></script>
 
 </body>

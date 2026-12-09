@@ -1,13 +1,16 @@
 
 "use strict";
 
-// ==========================================
-// ANIMATION STUDIO - 2D + CINEMATIC 3D
-// ==========================================
+// =====================================================
+// ANIMATION STUDIO
+// REALISTIC CINEMATIC 3D + 2D
+// CHOLA KINGDOM STORY ENGINE
+// =====================================================
 
 const canvas = document.getElementById("videoCanvas");
 const ctx = canvas.getContext("2d");
 
+const threeContainer = document.getElementById("clay3DContainer");
 const sceneList = document.getElementById("sceneList");
 
 const addSceneBtn = document.getElementById("addScene");
@@ -25,19 +28,21 @@ const durationInput = document.getElementById("videoDuration");
 const ratioInput = document.getElementById("videoRatio");
 const sceneCountInput = document.getElementById("sceneCount");
 
-const threeContainer = document.getElementById("clay3DContainer");
+// =====================================================
+// GLOBAL STATE
+// =====================================================
 
 let scenes = [];
+
+let isPlaying = false;
 let animationFrame = null;
 let startTime = 0;
-let isPlaying = false;
 let currentMode = "idle";
 
 let recorder = null;
 let recordingStream = null;
 let recordedChunks = [];
 let recordingMimeType = "video/webm";
-let recordingExtension = "webm";
 
 let threeScene = null;
 let threeCamera = null;
@@ -45,36 +50,32 @@ let threeRenderer = null;
 let threeWorld = null;
 
 let active3DScene = null;
-let lastRenderedScene = null;
+let lastFrameTime = 0;
 
 const THREE_AVAILABLE = typeof THREE !== "undefined";
 
-// ==========================================
+// =====================================================
 // STATUS
-// ==========================================
+// =====================================================
 
 function updateStatus(message) {
-    if (statusMessage) {
-        statusMessage.textContent = message;
-    }
+    statusMessage.textContent = message;
 }
 
 function is3DMode() {
     return styleInput.value === "realistic3d";
 }
 
-// ==========================================
-// VIDEO DIMENSIONS
-// ==========================================
+// =====================================================
+// VIDEO SIZE
+// =====================================================
 
 function getVideoDimensions() {
-    const ratio = ratioInput.value;
-
-    if (ratio === "16:9") {
+    if (ratioInput.value === "16:9") {
         return { width: 1920, height: 1080 };
     }
 
-    if (ratio === "1:1") {
+    if (ratioInput.value === "1:1") {
         return { width: 1080, height: 1080 };
     }
 
@@ -102,108 +103,120 @@ function setCanvasSize(preview = false) {
     }
 }
 
-// ==========================================
-// PROMPT SPLITTER
-// ==========================================
+// =====================================================
+// STORY SPLITTER
+// =====================================================
 
 function splitPrompt(text, count) {
-    const cleanText = text.replace(/\s+/g, " ").trim();
+    const clean = text.replace(/\s+/g, " ").trim();
 
-    if (!cleanText) return [];
+    if (!clean) return [];
 
-    const sentences = cleanText.match(/[^.!?]+[.!?]?/g) || [cleanText];
-    const parts = sentences.map(item => item.trim()).filter(Boolean);
+    const sentences = clean.match(/[^.!?]+[.!?]?/g) || [clean];
+    const parts = sentences.map(s => s.trim()).filter(Boolean);
 
-    if (parts.length >= count) {
-        const result = [];
-
-        for (let i = 0; i < count; i++) {
-            const start = Math.floor(i * parts.length / count);
-            const end = Math.floor((i + 1) * parts.length / count);
-
-            result.push(parts.slice(start, end).join(" "));
-        }
-
-        return result;
-    }
-
-    const words = cleanText.split(" ");
     const result = [];
 
     for (let i = 0; i < count; i++) {
-        const start = Math.floor(i * words.length / count);
-        const end = Math.floor((i + 1) * words.length / count);
+        const start = Math.floor(i * parts.length / count);
+        const end = Math.floor((i + 1) * parts.length / count);
 
-        const part = words.slice(start, end).join(" ");
+        if (end > start) {
+            result.push(parts.slice(start, end).join(" "));
+        }
+    }
 
-        if (part) result.push(part);
+    if (result.length === 0) {
+        result.push(clean);
+    }
+
+    // If the story has fewer sentences than requested scenes,
+    // divide the story into meaningful word groups.
+    if (result.length < count) {
+        const words = clean.split(" ");
+        result.length = 0;
+
+        for (let i = 0; i < count; i++) {
+            const start = Math.floor(i * words.length / count);
+            const end = Math.floor((i + 1) * words.length / count);
+
+            result.push(words.slice(start, end).join(" "));
+        }
     }
 
     return result;
 }
 
-// ==========================================
+// =====================================================
 // VISUAL DETECTION
-// ==========================================
+// =====================================================
 
 function detectVisualType(description) {
     const text = description.toLowerCase();
 
-    if (/temple|mandir|gopuram|shrine|worship|shiva|rajarajeswaram|vimana/.test(text)) {
+    if (/consecration|kumbabhishekam|inaugurat|completed temple|temple opening/.test(text)) {
+        return "consecration";
+    }
+
+    if (/temple|vimana|gopuram|shiva|rajarajeswaram|brihadeeswarar|peruvudaiyar/.test(text)) {
         return "temple";
     }
 
-    if (/king|raja|chola|emperor|palace|royal|court/.test(text)) {
-        return "kingdom";
+    if (/stone|granite|sculptor|construction|builder|carving|architecture|worker/.test(text)) {
+        return "construction";
     }
 
     if (/elephant|army|soldier|warrior|battle/.test(text)) {
         return "army";
     }
 
-    if (/stone|granite|sculptor|construction|builder|worker/.test(text)) {
-        return "construction";
+    if (/king|raja|chola|emperor|palace|royal|coronation|court/.test(text)) {
+        return "kingdom";
     }
 
-    if (/village|farm|farmer|hut|rural|countryside/.test(text)) {
+    if (/cauvery|kaveri|river|boat|water|flood/.test(text)) {
+        return "water";
+    }
+
+    if (/farmer|farming|paddy|rice|field|agriculture|harvest|village/.test(text)) {
         return "village";
     }
 
-    if (/forest|jungle|tree|wildlife|woodland/.test(text)) {
+    if (/forest|jungle|woodland/.test(text)) {
         return "forest";
     }
 
-    if (/mountain|hill|valley|peak|waterfall/.test(text)) {
-        return "mountain";
-    }
-
-    if (/city|town|street|building|traffic|urban/.test(text)) {
+    if (/city|town|street|market|trade|merchant/.test(text)) {
         return "city";
     }
 
-    if (/river|cauvery|kaveri|lake|ocean|sea|beach|boat/.test(text)) {
-        return "water";
+    if (/mountain|hill|valley/.test(text)) {
+        return "mountain";
     }
 
     return "nature";
 }
 
-// ==========================================
+// =====================================================
 // CREATE SCENES
-// ==========================================
+// =====================================================
 
 function createScenesFromText() {
     const prompt = promptInput.value.trim();
 
     if (!prompt) {
-        updateStatus("Please enter your video story first.");
+        updateStatus("Please enter your story first.");
         promptInput.focus();
         return;
     }
 
     stopAnimation();
 
-    const count = Math.max(1, Math.min(30, Number(sceneCountInput.value) || 5));
+    const count = Math.max(
+        1,
+        Math.min(30, Number(sceneCountInput.value) || 5)
+    );
+
     const parts = splitPrompt(prompt, count);
 
     scenes = parts.map((description, index) => ({
@@ -221,15 +234,15 @@ function createScenesFromText() {
     active3DScene = null;
 
     if (scenes.length) {
-        drawScene(scenes[0], 0);
+        drawScene(scenes[0], 0, 0);
     }
 
     updateStatus(`${scenes.length} scenes created successfully.`);
 }
 
-// ==========================================
+// =====================================================
 // ADD SCENE
-// ==========================================
+// =====================================================
 
 function addScene() {
     scenes.push({
@@ -244,9 +257,9 @@ function addScene() {
     updateStatus("New scene added.");
 }
 
-// ==========================================
+// =====================================================
 // SCENE EDITOR
-// ==========================================
+// =====================================================
 
 function renderScenes() {
     sceneList.innerHTML = "";
@@ -265,7 +278,6 @@ function renderScenes() {
         titleLabel.textContent = "Scene Title";
 
         const titleField = document.createElement("input");
-        titleField.type = "text";
         titleField.value = scene.title;
 
         titleField.addEventListener("input", () => {
@@ -303,7 +315,6 @@ function renderScenes() {
 
         imageField.addEventListener("change", () => {
             const file = imageField.files[0];
-
             if (!file) return;
 
             const reader = new FileReader();
@@ -313,7 +324,7 @@ function renderScenes() {
 
                 image.onload = () => {
                     scene.image = image;
-                    updateStatus(`Scene ${index + 1} illustration loaded.`);
+                    updateStatus(`Scene ${index + 1} image loaded.`);
                 };
 
                 image.src = reader.result;
@@ -335,11 +346,10 @@ function renderScenes() {
             scenes = scenes.filter(item => item.id !== scene.id);
 
             renderScenes();
-
             active3DScene = null;
 
             if (scenes.length) {
-                drawScene(scenes[0], 0);
+                drawScene(scenes[0], 0, 0);
             } else {
                 draw2DBackground();
             }
@@ -359,16 +369,15 @@ function renderScenes() {
     });
 }
 
-// ==========================================
+// =====================================================
 // 2D BACKGROUND
-// ==========================================
+// =====================================================
 
 function draw2DBackground() {
     const w = canvas.width;
     const h = canvas.height;
 
     const gradient = ctx.createLinearGradient(0, 0, 0, h);
-
     gradient.addColorStop(0, "#18243b");
     gradient.addColorStop(0.55, "#b76b43");
     gradient.addColorStop(1, "#293c2b");
@@ -376,24 +385,23 @@ function draw2DBackground() {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = "rgba(255,221,145,0.9)";
+    ctx.fillStyle = "#ffdc9b";
     ctx.beginPath();
-    ctx.arc(w * 0.78, h * 0.23, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+    ctx.arc(w * 0.78, h * 0.22, Math.min(w, h) * 0.075, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(35,45,47,0.45)";
+    ctx.fillStyle = "#40513b";
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.63);
-    ctx.quadraticCurveTo(w * 0.25, h * 0.48, w * 0.5, h * 0.63);
-    ctx.quadraticCurveTo(w * 0.75, h * 0.78, w, h * 0.59);
+    ctx.moveTo(0, h * 0.65);
+    ctx.quadraticCurveTo(w * 0.4, h * 0.48, w, h * 0.64);
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.fill();
 }
 
-// ==========================================
+// =====================================================
 // 2D ENVIRONMENT
-// ==========================================
+// =====================================================
 
 function draw2DEnvironment(type) {
     const w = canvas.width;
@@ -403,27 +411,26 @@ function draw2DEnvironment(type) {
         ctx.fillStyle = "#267caa";
         ctx.fillRect(0, h * 0.48, w, h * 0.52);
 
-        ctx.strokeStyle = "#8bd5e8";
+        ctx.strokeStyle = "#9ce4ee";
         ctx.lineWidth = Math.max(2, w * 0.003);
 
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 12; i++) {
             ctx.beginPath();
-            ctx.moveTo(w * 0.08, h * (0.55 + i * 0.04));
-            ctx.lineTo(w * 0.85, h * (0.55 + i * 0.04));
+            ctx.moveTo(w * 0.05, h * (0.55 + i * 0.035));
+            ctx.lineTo(w * 0.95, h * (0.55 + i * 0.035));
             ctx.stroke();
         }
-
         return;
     }
 
-    if (type === "temple" || type === "kingdom") {
-        ctx.fillStyle = "#6b4930";
+    if (["temple", "consecration", "kingdom"].includes(type)) {
+        ctx.fillStyle = "#715038";
         ctx.fillRect(w * 0.25, h * 0.65, w * 0.5, h * 0.25);
 
         ctx.fillStyle = "#bd8950";
 
-        for (let i = 0; i < 7; i++) {
-            const tierWidth = w * (0.43 - i * 0.045);
+        for (let i = 0; i < 8; i++) {
+            const tierWidth = w * (0.44 - i * 0.045);
             const y = h * (0.65 - i * 0.055);
 
             ctx.beginPath();
@@ -434,16 +441,15 @@ function draw2DEnvironment(type) {
             ctx.closePath();
             ctx.fill();
         }
-
         return;
     }
 
-    if (type === "forest" || type === "nature" || type === "village") {
+    if (type === "village" || type === "forest" || type === "nature") {
         ctx.fillStyle = "#467d42";
         ctx.fillRect(0, h * 0.68, w, h * 0.32);
 
-        for (let i = 0; i < 7; i++) {
-            const x = w * (i / 6);
+        for (let i = 0; i < 8; i++) {
+            const x = w * (i / 7);
 
             ctx.fillStyle = "#704b32";
             ctx.fillRect(x - 15, h * 0.48, 30, h * 0.22);
@@ -453,7 +459,6 @@ function draw2DEnvironment(type) {
             ctx.arc(x, h * 0.46, h * 0.08, 0, Math.PI * 2);
             ctx.fill();
         }
-
         return;
     }
 
@@ -471,7 +476,6 @@ function draw2DEnvironment(type) {
         ctx.lineTo(w * 0.7, h * 0.12);
         ctx.lineTo(w, h * 0.75);
         ctx.fill();
-
         return;
     }
 
@@ -479,9 +483,9 @@ function draw2DEnvironment(type) {
     ctx.fillRect(0, h * 0.68, w, h * 0.32);
 }
 
-// ==========================================
+// =====================================================
 // 2D TEXT
-// ==========================================
+// =====================================================
 
 function draw2DText(scene) {
     const w = canvas.width;
@@ -490,7 +494,7 @@ function draw2DText(scene) {
     const panelY = h * 0.79;
     const panelHeight = h * 0.18;
 
-    ctx.fillStyle = "rgba(12,15,24,0.82)";
+    ctx.fillStyle = "rgba(12,15,24,0.84)";
     ctx.fillRect(0, panelY, w, panelHeight);
 
     ctx.textAlign = "center";
@@ -519,14 +523,14 @@ function draw2DText(scene) {
     );
 }
 
-// ==========================================
-// 2D RENDER
-// ==========================================
+// =====================================================
+// 2D SCENE
+// =====================================================
 
 function draw2DScene(scene) {
     draw2DBackground();
 
-    if (scene.image && scene.image.complete && scene.image.naturalWidth > 0) {
+    if (scene.image && scene.image.complete && scene.image.naturalWidth) {
         const image = scene.image;
 
         const scale = Math.max(
@@ -551,11 +555,11 @@ function draw2DScene(scene) {
     draw2DText(scene);
 }
 
-// ==========================================
-// 3D MATERIALS AND OBJECT HELPERS
-// ==========================================
+// =====================================================
+// 3D MATERIALS
+// =====================================================
 
-function makeMaterial(color, roughness = 0.9, metalness = 0) {
+function material(color, roughness = 0.85, metalness = 0) {
     return new THREE.MeshStandardMaterial({
         color,
         roughness,
@@ -563,10 +567,10 @@ function makeMaterial(color, roughness = 0.9, metalness = 0) {
     });
 }
 
-function addBox(parent, w, h, d, material, x, y, z) {
+function box(parent, w, h, d, mat, x, y, z) {
     const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, d),
-        material
+        mat
     );
 
     mesh.position.set(x, y, z);
@@ -574,71 +578,76 @@ function addBox(parent, w, h, d, material, x, y, z) {
     mesh.receiveShadow = true;
 
     parent.add(mesh);
-
     return mesh;
 }
 
-function addSphere(parent, radius, material, x, y, z, sx = 1, sy = 1, sz = 1) {
+function sphere(parent, radius, mat, x, y, z, sx = 1, sy = 1, sz = 1) {
     const mesh = new THREE.Mesh(
         new THREE.SphereGeometry(radius, 24, 20),
-        material
+        mat
     );
 
     mesh.position.set(x, y, z);
     mesh.scale.set(sx, sy, sz);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
     parent.add(mesh);
-
     return mesh;
 }
 
-function addCylinder(parent, top, bottom, height, material, x, y, z, segments = 16) {
+function cylinder(parent, top, bottom, height, mat, x, y, z, segments = 16) {
     const mesh = new THREE.Mesh(
         new THREE.CylinderGeometry(top, bottom, height, segments),
-        material
+        mat
     );
 
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
     parent.add(mesh);
-
     return mesh;
 }
 
-// ==========================================
+// =====================================================
+// 3D GROUND
+// =====================================================
+
+function createGround(parent, color = "#687b3e") {
+    const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(160, 160),
+        material(color)
+    );
+
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.08;
+    ground.receiveShadow = true;
+
+    parent.add(ground);
+}
+
+// =====================================================
 // 3D TREE
-// ==========================================
+// =====================================================
 
 function createTree(parent, x, z, size = 1) {
     const tree = new THREE.Group();
 
-    const trunkMaterial = makeMaterial("#65402b");
-    const leafMaterial = makeMaterial("#315d36");
+    const trunk = material("#65402b");
+    const leaves = material("#315d36");
 
-    addCylinder(
-        tree,
-        0.12 * size,
-        0.2 * size,
-        1.7 * size,
-        trunkMaterial,
-        0,
-        0.85 * size,
-        0
-    );
+    cylinder(tree, 0.12 * size, 0.2 * size, 1.7 * size,
+        trunk, 0, 0.85 * size, 0);
 
-    addSphere(
-        tree,
-        0.85 * size,
-        leafMaterial,
-        0,
-        1.9 * size,
-        0,
-        1,
-        1.15,
-        0.9
-    );
+    sphere(tree, 0.85 * size, leaves,
+        0, 1.9 * size, 0, 1, 1.15, 0.9);
+
+    sphere(tree, 0.55 * size, leaves,
+        -0.45 * size, 1.75 * size, 0.05 * size, 1, 1, 1);
+
+    sphere(tree, 0.55 * size, leaves,
+        0.45 * size, 1.75 * size, -0.05 * size, 1, 1, 1);
 
     tree.position.set(x, 0, z);
     parent.add(tree);
@@ -646,31 +655,23 @@ function createTree(parent, x, z, size = 1) {
     return tree;
 }
 
-// ==========================================
+// =====================================================
 // ANCIENT HOUSE
-// ==========================================
+// =====================================================
 
 function createAncientHouse(parent, x, z, size = 1) {
     const house = new THREE.Group();
 
-    const wall = makeMaterial("#c7a477");
-    const roofMaterial = makeMaterial("#75412e");
-    const dark = makeMaterial("#38251c");
+    const wall = material("#c7a477");
+    const roofMat = material("#75412e");
+    const dark = material("#38251c");
 
-    addBox(
-        house,
-        2.3 * size,
-        1.7 * size,
-        1.9 * size,
-        wall,
-        0,
-        0.85 * size,
-        0
-    );
+    box(house, 2.3 * size, 1.7 * size, 1.9 * size,
+        wall, 0, 0.85 * size, 0);
 
     const roof = new THREE.Mesh(
         new THREE.ConeGeometry(1.65 * size, 1.1 * size, 4),
-        roofMaterial
+        roofMat
     );
 
     roof.position.y = 2.15 * size;
@@ -678,16 +679,8 @@ function createAncientHouse(parent, x, z, size = 1) {
     roof.castShadow = true;
     house.add(roof);
 
-    addBox(
-        house,
-        0.55 * size,
-        1.1 * size,
-        0.08 * size,
-        dark,
-        0,
-        0.55 * size,
-        0.97 * size
-    );
+    box(house, 0.55 * size, 1.1 * size, 0.08 * size,
+        dark, 0, 0.55 * size, 0.97 * size);
 
     house.position.set(x, 0, z);
     parent.add(house);
@@ -695,85 +688,72 @@ function createAncientHouse(parent, x, z, size = 1) {
     return house;
 }
 
-// ==========================================
+// =====================================================
 // CHOLA TEMPLE
-// ==========================================
+// =====================================================
 
-function createCholaTemple(parent, x = 0, z = -12, scale = 1) {
+function createCholaTemple(parent, x = 0, z = -15, scale = 1) {
     const temple = new THREE.Group();
 
-    const granite = makeMaterial("#96765b");
-    const darkGranite = makeMaterial("#73563f");
-    const gold = makeMaterial("#c49a43", 0.55, 0.25);
+    const granite = material("#96765b");
+    const darkGranite = material("#73563f");
+    const gold = material("#c49a43", 0.5, 0.3);
+    const door = material("#38241b");
+    const pillar = material("#b2936a");
 
-    addBox(temple, 7 * scale, 0.8 * scale, 5 * scale,
+    // Base
+    box(temple, 8 * scale, 0.8 * scale, 7 * scale,
         darkGranite, 0, 0.4 * scale, 0);
 
-    addBox(temple, 6.2 * scale, 0.4 * scale, 4.4 * scale,
-        granite, 0, 0.95 * scale, 0);
+    box(temple, 7 * scale, 0.5 * scale, 6 * scale,
+        granite, 0, 1.05 * scale, 0);
 
-    addBox(temple, 4.3 * scale, 3.2 * scale, 3.8 * scale,
-        darkGranite, 0, 2.7 * scale, -0.2 * scale);
+    // Main shrine
+    box(temple, 4.5 * scale, 3.2 * scale, 4 * scale,
+        darkGranite, 0, 2.8 * scale, -0.2 * scale);
 
-    const door = makeMaterial("#38241b");
+    // Entrance
+    box(temple, 1.1 * scale, 2.2 * scale, 0.12 * scale,
+        door, 0, 2.1 * scale, 1.83 * scale);
 
-    addBox(temple, 1.1 * scale, 2.3 * scale, 0.12 * scale,
-        door, 0, 2.1 * scale, 1.76 * scale);
-
-    const pillarMaterial = makeMaterial("#b2936a");
-
-    for (const px of [-2.5, -1.7, 1.7, 2.5]) {
-        addCylinder(
-            temple,
-            0.16 * scale,
-            0.2 * scale,
-            2.4 * scale,
-            pillarMaterial,
-            px * scale,
-            1.8 * scale,
-            2.1 * scale
-        );
+    // Pillars
+    for (const px of [-2.6, -1.7, 1.7, 2.6]) {
+        cylinder(temple, 0.16 * scale, 0.21 * scale,
+            2.5 * scale, pillar,
+            px * scale, 1.8 * scale, 2.2 * scale);
     }
 
     // Vimana tiers
-    for (let i = 0; i < 9; i++) {
-        const width = (5.1 - i * 0.47) * scale;
-        const height = 0.68 * scale;
+    for (let i = 0; i < 10; i++) {
+        const width = (5.5 - i * 0.48) * scale;
+        const height = 0.62 * scale;
 
-        addBox(
+        box(
             temple,
             width,
             height,
-            width * 0.8,
+            width * 0.82,
             i % 2 === 0 ? granite : darkGranite,
             0,
-            (4.6 + i * 0.58) * scale,
+            (4.65 + i * 0.56) * scale,
             0
         );
 
-        addBox(
+        box(
             temple,
             width * 1.04,
             0.09 * scale,
             width * 0.84,
             gold,
             0,
-            (4.27 + i * 0.58) * scale,
+            (4.34 + i * 0.56) * scale,
             0
         );
     }
 
-    addSphere(
-        temple,
-        0.6 * scale,
-        gold,
-        0,
-        10.2 * scale,
-        0,
-        1,
-        0.7,
-        1
-    );
+    // Top stone dome and finial
+    sphere(temple, 0.58 * scale, gold,
+        0, 10.25 * scale, 0, 1, 0.7, 1);
 
     const finial = new THREE.Mesh(
         new THREE.ConeGeometry(0.28 * scale, 0.8 * scale, 12),
@@ -783,121 +763,166 @@ function createCholaTemple(parent, x = 0, z = -12, scale = 1) {
     finial.position.y = 10.85 * scale;
     temple.add(finial);
 
+    // Small decorative columns
+    for (let i = 0; i < 4; i++) {
+        const y = 1.5 + i * 0.65;
+        sphere(temple, 0.13 * scale, gold,
+            -2.8 * scale, y * scale, 2.25 * scale);
+        sphere(temple, 0.13 * scale, gold,
+            2.8 * scale, y * scale, 2.25 * scale);
+    }
+
     temple.position.set(x, 0, z);
     parent.add(temple);
 
     return temple;
 }
 
-// ==========================================
-// RAJA RAJA CHOLA CHARACTER
-// ==========================================
+// =====================================================
+// HUMAN CHARACTER
+// =====================================================
 
-function createCholaKing(parent, x = 0, z = 2) {
-    const king = new THREE.Group();
+function createHuman(parent, x, z, options = {}) {
+    const person = new THREE.Group();
 
-    const skin = makeMaterial("#a96e4c");
-    const gold = makeMaterial("#d4a33d", 0.55, 0.35);
-    const cloth = makeMaterial("#a62f24");
-    const dark = makeMaterial("#211b18");
-    const white = makeMaterial("#e8dfc7");
+    const skin = material(options.skin || "#a96e4c");
+    const cloth = material(options.cloth || "#a62f24");
+    const gold = material("#d4a33d", 0.55, 0.3);
+    const dark = material("#241b17");
+    const white = material("#e8dfc7");
 
-    addSphere(king, 0.22, skin, -0.27, 0.2, 0.05, 1.5, 0.6, 2);
-    addSphere(king, 0.22, skin, 0.27, 0.2, 0.05, 1.5, 0.6, 2);
-
-    addBox(king, 0.85, 1.3, 0.5, white, 0, 0.85, 0);
-    addBox(king, 1.05, 0.35, 0.58, cloth, 0, 1.3, 0);
-
-    addSphere(king, 0.58, skin, 0, 2.05, 0, 1, 1.2, 0.7);
-
-    const necklace = new THREE.Mesh(
-        new THREE.TorusGeometry(0.42, 0.045, 8, 32, Math.PI),
-        gold
+    // Body
+    const body = box(
+        person, 0.82, 1.2, 0.48,
+        cloth, 0, 1.55, 0
     );
 
-    necklace.position.set(0, 2.2, 0.39);
-    necklace.rotation.x = Math.PI;
-    king.add(necklace);
+    // Lower garment
+    box(person, 0.9, 0.55, 0.5,
+        white, 0, 0.72, 0);
 
-    addSphere(king, 0.42, skin, 0, 3.05, 0, 0.9, 1.08, 0.85);
-    addSphere(king, 0.43, dark, 0, 3.27, -0.05, 1, 0.5, 0.9);
+    // Head
+    sphere(person, 0.38, skin,
+        0, 2.48, 0, 0.9, 1.1, 0.85);
 
-    const eyeMaterial = makeMaterial("#17120f");
+    // Hair
+    sphere(person, 0.37, dark,
+        0, 2.75, -0.06, 1, 0.45, 0.9);
 
-    addSphere(king, 0.045, eyeMaterial, -0.15, 3.1, 0.36);
-    addSphere(king, 0.045, eyeMaterial, 0.15, 3.1, 0.36);
+    // Eyes
+    sphere(person, 0.035, dark, -0.13, 2.5, 0.32);
+    sphere(person, 0.035, dark, 0.13, 2.5, 0.32);
 
-    addSphere(king, 0.12, dark, 0, 2.91, 0.38, 1.8, 0.35, 0.4);
+    // Arms
+    const leftArm = new THREE.Group();
+    const rightArm = new THREE.Group();
 
-    addCylinder(king, 0.31, 0.39, 0.25, gold, 0, 3.48, 0);
+    cylinder(leftArm, 0.12, 0.16, 0.82,
+        skin, 0, -0.4, 0);
 
-    const crown = new THREE.Mesh(
-        new THREE.ConeGeometry(0.34, 0.75, 12),
-        gold
-    );
+    cylinder(rightArm, 0.12, 0.16, 0.82,
+        skin, 0, -0.4, 0);
 
-    crown.position.y = 3.95;
-    king.add(crown);
+    leftArm.position.set(-0.55, 1.9, 0);
+    rightArm.position.set(0.55, 1.9, 0);
 
-    const leftArm = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.14, 0.8, 8, 12),
-        skin
-    );
+    person.add(leftArm, rightArm);
 
-    leftArm.position.set(-0.68, 2.05, 0);
-    leftArm.rotation.z = -0.5;
-    king.add(leftArm);
+    // Gold necklace for royal characters
+    if (options.royal) {
+        const necklace = new THREE.Mesh(
+            new THREE.TorusGeometry(0.34, 0.045, 8, 24, Math.PI),
+            gold
+        );
 
-    const rightArm = leftArm.clone();
-    rightArm.position.x = 0.68;
-    rightArm.rotation.z = 0.5;
-    king.add(rightArm);
+        necklace.position.set(0, 2.05, 0.3);
+        necklace.rotation.x = Math.PI;
+        person.add(necklace);
 
-    const bracelet = new THREE.Mesh(
-        new THREE.TorusGeometry(0.16, 0.045, 8, 16),
-        gold
-    );
+        // Crown
+        cylinder(person, 0.25, 0.36, 0.18,
+            gold, 0, 2.83, 0);
 
-    bracelet.position.set(-0.93, 1.85, 0);
-    king.add(bracelet);
+        const crown = new THREE.Mesh(
+            new THREE.ConeGeometry(0.31, 0.65, 10),
+            gold
+        );
 
-    const bracelet2 = bracelet.clone();
-    bracelet2.position.x = 0.93;
-    king.add(bracelet2);
+        crown.position.y = 3.2;
+        person.add(crown);
 
-    king.position.set(x, 0, z);
-    king.scale.setScalar(0.95);
+        // Royal belt
+        box(person, 0.9, 0.12, 0.55,
+            gold, 0, 1.08, 0);
+    }
 
-    king.userData.leftArm = leftArm;
-    king.userData.rightArm = rightArm;
+    person.position.set(x, 0, z);
 
-    parent.add(king);
+    person.userData.leftArm = leftArm;
+    person.userData.rightArm = rightArm;
+    person.userData.body = body;
+    person.userData.phase = Math.random() * Math.PI * 2;
+    person.userData.isPerson = true;
+    person.userData.walking = options.walking || false;
+
+    parent.add(person);
+
+    return person;
+}
+
+// =====================================================
+// RAJA RAJA CHOLA
+// =====================================================
+
+function createCholaKing(parent, x = 0, z = 3) {
+    const king = createHuman(parent, x, z, {
+        royal: true,
+        cloth: "#a62f24",
+        skin: "#a96e4c"
+    });
+
+    king.scale.setScalar(1.12);
+    king.userData.isKing = true;
 
     return king;
 }
 
-// ==========================================
+// =====================================================
 // ELEPHANT
-// ==========================================
+// =====================================================
 
 function createElephant(parent, x, z, size = 1) {
     const elephant = new THREE.Group();
 
-    const grey = makeMaterial("#686d70");
-    const ivory = makeMaterial("#e6d7b9");
+    const grey = material("#686d70");
+    const ivory = material("#e6d7b9");
+    const decorative = material("#b88a39");
 
-    addSphere(elephant, 0.8, grey, 0, 1.25, 0, 1.3, 0.9, 1.6);
-    addSphere(elephant, 0.55, grey, 0, 1.65, 0.85, 1, 1, 0.9);
+    // Body and head
+    sphere(elephant, 0.8, grey,
+        0, 1.25, 0, 1.3, 0.9, 1.6);
 
-    const trunk = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.18, 0.75, 8, 12),
-        grey
-    );
+    sphere(elephant, 0.55, grey,
+        0, 1.65, 0.85, 1, 1, 0.9);
 
-    trunk.position.set(0, 1.05, 1.35);
-    trunk.rotation.x = -0.55;
+    // Trunk
+    const trunk = new THREE.Group();
+
+    cylinder(trunk, 0.14, 0.19, 0.9,
+        grey, 0, -0.4, 0);
+
+    trunk.position.set(0, 1.25, 1.25);
+    trunk.rotation.x = -0.4;
     elephant.add(trunk);
 
+    // Ears
+    sphere(elephant, 0.4, grey,
+        -0.6, 1.65, 0.8, 0.35, 1, 0.8);
+
+    sphere(elephant, 0.4, grey,
+        0.6, 1.65, 0.8, 0.35, 1, 0.8);
+
+    // Tusks
     [-1, 1].forEach(side => {
         const tusk = new THREE.Mesh(
             new THREE.ConeGeometry(0.1, 0.55, 12),
@@ -909,128 +934,199 @@ function createElephant(parent, x, z, size = 1) {
         elephant.add(tusk);
     });
 
+    // Legs
+    const legs = [];
+
     for (const lx of [-0.48, 0.48]) {
         for (const lz of [-0.48, 0.48]) {
-            addCylinder(
-                elephant,
-                0.17,
-                0.2,
-                0.85,
-                grey,
-                lx,
-                0.45,
-                lz
-            );
+            const leg = new THREE.Group();
+
+            cylinder(leg, 0.16, 0.2, 0.85,
+                grey, 0, -0.4, 0);
+
+            leg.position.set(lx, 0.65, lz);
+            elephant.add(leg);
+            legs.push(leg);
         }
     }
 
+    // Royal cloth
+    box(elephant, 1.1, 0.12, 1.1,
+        decorative, 0, 2.0, -0.1);
+
     elephant.position.set(x, 0, z);
     elephant.scale.setScalar(size);
+
+    elephant.userData.legs = legs;
+    elephant.userData.trunk = trunk;
+    elephant.userData.phase = Math.random() * 5;
+    elephant.userData.isElephant = true;
 
     parent.add(elephant);
 
     return elephant;
 }
 
-// ==========================================
+// =====================================================
+// STONE BLOCKS
+// =====================================================
+
+function createStone(parent, x, y, z, size = 1) {
+    const stone = new THREE.Group();
+
+    const granite = material("#77736c");
+
+    box(
+        stone,
+        1.8 * size,
+        1.1 * size,
+        1.4 * size,
+        granite,
+        0,
+        0.55 * size,
+        0
+    );
+
+    // Rough stone details
+    sphere(stone, 0.25 * size, granite,
+        0.65 * size, 0.9 * size, 0.3 * size, 1, 0.5, 1);
+
+    stone.position.set(x, y, z);
+    parent.add(stone);
+
+    return stone;
+}
+
+// =====================================================
 // RIVER
-// ==========================================
+// =====================================================
 
 function createRiver(parent) {
-    const material = new THREE.MeshStandardMaterial({
+    const riverMaterial = new THREE.MeshStandardMaterial({
         color: "#287f9e",
-        roughness: 0.25,
-        metalness: 0.1
+        roughness: 0.22,
+        metalness: 0.12
     });
 
     const river = new THREE.Mesh(
-        new THREE.PlaneGeometry(75, 24, 32, 16),
-        material
+        new THREE.PlaneGeometry(100, 35, 40, 20),
+        riverMaterial
     );
 
     river.rotation.x = -Math.PI / 2;
-    river.position.set(0, 0.035, -7);
+    river.position.set(0, 0.04, -10);
     river.receiveShadow = true;
 
     parent.add(river);
 
-    const bankMaterial = makeMaterial("#b29a65");
+    const bank = material("#b29a65");
 
-    addBox(parent, 75, 0.35, 2.5, bankMaterial, 0, 0.05, 6);
+    box(parent, 100, 0.35, 3,
+        bank, 0, 0.05, 8);
+
+    river.userData.isRiver = true;
 
     return river;
 }
 
-// ==========================================
-// FIELDS
-// ==========================================
+// =====================================================
+// PADDY FIELDS
+// =====================================================
 
 function createFields(parent) {
-    const soil = makeMaterial("#547b38");
-    const crop = makeMaterial("#719b42");
+    const soil = material("#547b38");
+    const crop = material("#9aaa43");
 
     const field = new THREE.Mesh(
-        new THREE.PlaneGeometry(100, 100),
+        new THREE.PlaneGeometry(120, 120),
         soil
     );
 
     field.rotation.x = -Math.PI / 2;
-    field.position.y = -0.02;
+    field.position.y = -0.03;
     field.receiveShadow = true;
 
     parent.add(field);
 
-    for (let row = 0; row < 18; row++) {
-        addBox(
+    for (let row = 0; row < 24; row++) {
+        box(
             parent,
-            90,
+            100,
             0.025,
             0.045,
             crop,
             0,
-            0.02,
-            -35 + row * 4
+            0.025,
+            -45 + row * 4
+        );
+    }
+
+    // Small irrigation channels
+    const water = material("#438ba0");
+
+    for (let i = 0; i < 5; i++) {
+        box(
+            parent,
+            100,
+            0.025,
+            0.12,
+            water,
+            0,
+            0.035,
+            -38 + i * 18
         );
     }
 }
 
-// ==========================================
-// ANCIENT CHOLA CITY
-// ==========================================
+// =====================================================
+// CHOLA CITY
+// =====================================================
 
 function createCholaCity(parent) {
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 16; i++) {
         const side = i % 2 === 0 ? -1 : 1;
-        const x = side * (9 + Math.floor(i / 2) * 4);
-        const z = -24 + Math.floor(i / 2) * 7;
 
-        createAncientHouse(parent, x, z, 0.8 + (i % 3) * 0.12);
+        const x = side * (10 + Math.floor(i / 2) * 3.5);
+        const z = -30 + Math.floor(i / 2) * 7;
+
+        createAncientHouse(
+            parent,
+            x,
+            z,
+            0.8 + (i % 3) * 0.12
+        );
     }
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
         const side = i % 2 === 0 ? -1 : 1;
 
         createTree(
             parent,
-            side * (12 + Math.floor(i / 2) * 5),
+            side * (12 + Math.floor(i / 2) * 4),
             12 - Math.floor(i / 2) * 8,
-            0.8 + (i % 3) * 0.2
+            0.8 + (i % 3) * 0.15
         );
     }
+
+    // City road
+    const road = material("#aa916b");
+
+    box(parent, 7, 0.08, 100,
+        road, 0, 0.01, -15);
 }
 
-// ==========================================
+// =====================================================
 // CLOUDS
-// ==========================================
+// =====================================================
 
-function createCloud(parent, x, y, z, scale = 1) {
+function createCloud(parent, x, y, z, size = 1) {
     const cloud = new THREE.Group();
 
-    const material = new THREE.MeshStandardMaterial({
+    const white = new THREE.MeshStandardMaterial({
         color: "#ffffff",
         roughness: 1,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.9
     });
 
     const parts = [
@@ -1040,22 +1136,134 @@ function createCloud(parent, x, y, z, scale = 1) {
         [0.1, -0.1, 0.35, 0.65]
     ];
 
-    parts.forEach(([px, py, pz, size]) => {
-        addSphere(cloud, size, material, px, py, pz, 1.2, 0.8, 0.9);
+    parts.forEach(([px, py, pz, radius]) => {
+        sphere(
+            cloud,
+            radius,
+            white,
+            px,
+            py,
+            pz,
+            1.2,
+            0.8,
+            0.9
+        );
     });
 
     cloud.position.set(x, y, z);
-    cloud.scale.setScalar(scale);
+    cloud.scale.setScalar(size);
+
     cloud.userData.isCloud = true;
+    cloud.userData.speed = 0.25 + Math.random() * 0.2;
 
     parent.add(cloud);
 
     return cloud;
 }
 
-// ==========================================
-// 3D WORLD BUILD
-// ==========================================
+// =====================================================
+// WORKERS
+// =====================================================
+
+function createWorkers(parent) {
+    const workers = [];
+
+    for (let i = 0; i < 7; i++) {
+        const worker = createHuman(
+            parent,
+            -7 + i * 2.2,
+            3 + (i % 2) * 2,
+            {
+                cloth: i % 2 === 0 ? "#a85c2a" : "#b99a46",
+                walking: true
+            }
+        );
+
+        worker.scale.setScalar(0.8);
+        workers.push(worker);
+    }
+
+    return workers;
+}
+
+// =====================================================
+// TEMPLE CONSTRUCTION SITE
+// =====================================================
+
+function createConstructionSite(parent) {
+    const actors = [];
+
+    // Partially built temple
+    createCholaTemple(parent, 0, -17, 0.8);
+
+    // Stone blocks
+    for (let i = 0; i < 8; i++) {
+        const stone = createStone(
+            parent,
+            -9 + (i % 4) * 2.3,
+            0,
+            4 + Math.floor(i / 4) * 2,
+            0.8
+        );
+
+        actors.push(stone);
+    }
+
+    // Workers
+    actors.push(...createWorkers(parent));
+
+    // Elephants moving stones
+    const elephant = createElephant(parent, 7, 5, 0.9);
+    actors.push(elephant);
+
+    return actors;
+}
+
+// =====================================================
+// PALACE / ROYAL COURT
+// =====================================================
+
+function createRoyalCourt(parent) {
+    const gold = material("#c49a43", 0.5, 0.3);
+    const wall = material("#ad8556");
+    const dark = material("#493126");
+
+    box(parent, 15, 0.8, 10,
+        wall, 0, 0.4, -10);
+
+    // Palace pillars
+    for (let i = -3; i <= 3; i++) {
+        cylinder(parent, 0.25, 0.32, 7,
+            gold, i * 1.8, 4, -5);
+
+        cylinder(parent, 0.45, 0.45, 0.35,
+            dark, i * 1.8, 7.6, -5);
+    }
+
+    // Palace roof
+    box(parent, 16, 0.7, 11,
+        dark, 0, 7.8, -10);
+
+    // King
+    const king = createCholaKing(parent, 0, 0);
+
+    // Courtiers
+    const courtiers = [];
+
+    for (let i = 0; i < 5; i++) {
+        courtiers.push(
+            createHuman(parent, -6 + i * 3, 4, {
+                cloth: "#a96e35"
+            })
+        );
+    }
+
+    return [king, ...courtiers];
+}
+
+// =====================================================
+// 3D WORLD DISPOSAL
+// =====================================================
 
 function dispose3DGroup(group) {
     group.traverse(object => {
@@ -1065,13 +1273,17 @@ function dispose3DGroup(group) {
 
         if (object.material) {
             if (Array.isArray(object.material)) {
-                object.material.forEach(material => material.dispose());
+                object.material.forEach(mat => mat.dispose());
             } else {
                 object.material.dispose();
             }
         }
     });
 }
+
+// =====================================================
+// BUILD 3D WORLD
+// =====================================================
 
 function build3DWorld(sceneData) {
     if (!threeScene) return;
@@ -1089,78 +1301,213 @@ function build3DWorld(sceneData) {
 
     const actors = [];
 
-    createFields(threeWorld);
-    createCholaCity(threeWorld);
+    // Common environment
+    createGround(threeWorld, "#6c7844");
 
-    if (type === "water" || /cauvery|kaveri|river|water/.test(description)) {
-        const river = createRiver(threeWorld);
-        actors.push(river);
-    }
-
-    if (type === "temple" || /temple|rajarajeswaram|vimana|shiva/.test(description)) {
-        createCholaTemple(threeWorld, 0, -14, 1.05);
-    }
-
-    if (type === "kingdom" || /king|raja|chola|emperor|palace/.test(description)) {
-        createCholaTemple(threeWorld, -9, -18, 0.75);
-    }
-
-    if (
-        type === "army" ||
-        type === "construction" ||
-        /elephant|stone|granite|workers|sculptor|construction/.test(description)
-    ) {
-        const elephant1 = createElephant(threeWorld, -4, 3, 1.15);
-        const elephant2 = createElephant(threeWorld, 4, 4, 1);
-
-        actors.push(elephant1, elephant2);
-    }
-
-    if (/raja|king|emperor|sculptor|worker|soldier|priest|chola/.test(description)) {
-        const king = createCholaKing(threeWorld, 2.5, 4);
-        actors.push(king);
-    }
-
-    for (let i = 0; i < 16; i++) {
+    // Background trees
+    for (let i = 0; i < 14; i++) {
         const side = i % 2 === 0 ? -1 : 1;
 
         createTree(
             threeWorld,
-            side * (8 + Math.random() * 15),
-            -30 + Math.random() * 48,
-            0.8 + Math.random() * 0.65
+            side * (9 + Math.random() * 17),
+            -30 + Math.random() * 50,
+            0.8 + Math.random() * 0.5
         );
     }
 
-    const cloud1 = createCloud(threeWorld, -12, 17, -35, 2.2);
-    const cloud2 = createCloud(threeWorld, 8, 19, -42, 2.6);
-    const cloud3 = createCloud(threeWorld, 22, 16, -25, 1.8);
+    // Clouds
+    actors.push(
+        createCloud(threeWorld, -15, 18, -35, 2),
+        createCloud(threeWorld, 7, 20, -40, 2.5),
+        createCloud(threeWorld, 22, 17, -25, 1.8)
+    );
 
-    actors.push(cloud1, cloud2, cloud3);
+    // Scene-specific environments
+    if (type === "water") {
+        actors.push(createRiver(threeWorld));
+        createFields(threeWorld);
+        createCholaCity(threeWorld);
+    }
+
+    else if (type === "village") {
+        createFields(threeWorld);
+        createCholaCity(threeWorld);
+
+        for (let i = 0; i < 5; i++) {
+            actors.push(
+                createHuman(
+                    threeWorld,
+                    -6 + i * 3,
+                    5,
+                    { cloth: "#a76c35", walking: true }
+                )
+            );
+        }
+    }
+
+    else if (type === "city") {
+        createCholaCity(threeWorld);
+        createFields(threeWorld);
+    }
+
+    else if (type === "kingdom") {
+        createRoyalCourt(threeWorld).forEach(a => actors.push(a));
+
+        createCholaTemple(threeWorld, -12, -25, 0.65);
+    }
+
+    else if (type === "temple") {
+        createCholaTemple(threeWorld, 0, -16, 1.15);
+
+        const king = createCholaKing(threeWorld, 5, 3);
+        actors.push(king);
+
+        for (let i = 0; i < 4; i++) {
+            actors.push(
+                createHuman(threeWorld, -5 + i * 2.2, 5, {
+                    cloth: "#a56b37"
+                })
+            );
+        }
+    }
+
+    else if (type === "consecration") {
+        createCholaTemple(threeWorld, 0, -16, 1.15);
+
+        const king = createCholaKing(threeWorld, 5, 3);
+        actors.push(king);
+
+        // Temple ceremonial flags
+        const flagMaterial = material("#b52e25");
+
+        for (let i = -2; i <= 2; i++) {
+            cylinder(threeWorld, 0.04, 0.04, 8,
+                material("#c49a43"), i * 3, 4, 3);
+
+            box(threeWorld, 1.2, 0.8, 0.06,
+                flagMaterial, i * 3 + 0.6, 7.2, 3);
+        }
+
+        for (let i = 0; i < 8; i++) {
+            actors.push(
+                createHuman(threeWorld, -9 + i * 2.5, 6, {
+                    cloth: i % 2 ? "#a94c29" : "#d1a54b"
+                })
+            );
+        }
+    }
+
+    else if (type === "construction") {
+        actors.push(...createConstructionSite(threeWorld));
+    }
+
+    else if (type === "army") {
+        createCholaCity(threeWorld);
+
+        actors.push(createCholaKing(threeWorld, 0, 5));
+
+        for (let i = 0; i < 3; i++) {
+            actors.push(createElephant(threeWorld, -8 + i * 8, 1, 0.9));
+        }
+
+        for (let i = 0; i < 6; i++) {
+            actors.push(
+                createHuman(threeWorld, -7 + i * 2.8, 7, {
+                    cloth: "#8b3926"
+                })
+            );
+        }
+    }
+
+    else if (type === "forest") {
+        createFields(threeWorld);
+    }
+
+    else if (type === "mountain") {
+        const mountainMat = material("#647b83");
+
+        for (let i = 0; i < 5; i++) {
+            const mountain = new THREE.Mesh(
+                new THREE.ConeGeometry(9 + i, 15 + Math.random() * 8, 5),
+                mountainMat
+            );
+
+            mountain.position.set(
+                -25 + i * 13,
+                5,
+                -35 - Math.random() * 10
+            );
+
+            mountain.castShadow = true;
+            threeWorld.add(mountain);
+        }
+    }
+
+    else {
+        createFields(threeWorld);
+        createCholaCity(threeWorld);
+    }
+
+    // Story keyword overrides
+    if (/elephant/.test(description) && type !== "army" && type !== "construction") {
+        actors.push(createElephant(threeWorld, -5, 4, 1));
+    }
+
+    if (/king|raja|emperor|rajaraja/.test(description) &&
+        !["kingdom", "temple", "consecration", "army"].includes(type)) {
+        actors.push(createCholaKing(threeWorld, 3, 4));
+    }
+
+    if (/worker|sculptor|artisan|carving/.test(description) &&
+        type !== "construction") {
+        actors.push(...createWorkers(threeWorld));
+    }
+
+    if (/temple|brihadeeswarar|rajarajeswaram/.test(description) &&
+        !["temple", "consecration", "construction"].includes(type)) {
+        createCholaTemple(threeWorld, 0, -16, 0.85);
+    }
 
     // Camera composition
-    if (type === "temple") {
-        threeCamera.position.set(12, 9, 22);
-        threeCamera.lookAt(0, 5, -12);
-    } else if (type === "water") {
-        threeCamera.position.set(0, 17, 27);
-        threeCamera.lookAt(0, 0, -12);
-    } else if (type === "kingdom" || type === "army" || type === "construction") {
-        threeCamera.position.set(13, 8, 20);
-        threeCamera.lookAt(0, 2, -12);
-    } else {
-        threeCamera.position.set(0, 17, 30);
+    if (type === "temple" || type === "consecration") {
+        threeCamera.position.set(13, 11, 25);
+        threeCamera.lookAt(0, 5, -15);
+    }
+
+    else if (type === "construction") {
+        threeCamera.position.set(14, 10, 23);
+        threeCamera.lookAt(0, 3, -10);
+    }
+
+    else if (type === "kingdom") {
+        threeCamera.position.set(14, 10, 24);
+        threeCamera.lookAt(0, 4, -10);
+    }
+
+    else if (type === "water") {
+        threeCamera.position.set(0, 19, 30);
         threeCamera.lookAt(0, 0, -10);
     }
 
+    else if (type === "army") {
+        threeCamera.position.set(15, 10, 26);
+        threeCamera.lookAt(0, 2, 0);
+    }
+
+    else {
+        threeCamera.position.set(0, 17, 30);
+        threeCamera.lookAt(0, 2, -10);
+    }
+
     threeWorld.userData.baseCamera = threeCamera.position.clone();
-    threeWorld.userData.baseTarget = new THREE.Vector3(0, 2, -10);
+    threeWorld.userData.baseTarget = new THREE.Vector3(0, 3, -10);
     threeWorld.userData.actors = actors;
 }
 
-// ==========================================
+// =====================================================
 // INITIALIZE THREE.JS
-// ==========================================
+// =====================================================
 
 function init3D() {
     if (!THREE_AVAILABLE) {
@@ -1180,11 +1527,17 @@ function init3D() {
 
     threeScene = new THREE.Scene();
     threeScene.background = new THREE.Color("#b6c9d2");
-    threeScene.fog = new THREE.FogExp2("#b6c9d2", 0.004);
+    threeScene.fog = new THREE.FogExp2("#b6c9d2", 0.0035);
 
-    threeCamera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 300);
+    threeCamera = new THREE.PerspectiveCamera(
+        42,
+        9 / 16,
+        0.1,
+        400
+    );
+
     threeCamera.position.set(0, 17, 30);
-    threeCamera.lookAt(0, 0, -10);
+    threeCamera.lookAt(0, 2, -10);
 
     threeRenderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -1198,7 +1551,7 @@ function init3D() {
 
     threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
     threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    threeRenderer.toneMappingExposure = 1.15;
+    threeRenderer.toneMappingExposure = 1.2;
 
     threeRenderer.domElement.style.width = "100%";
     threeRenderer.domElement.style.height = "100%";
@@ -1207,33 +1560,39 @@ function init3D() {
     threeContainer.innerHTML = "";
     threeContainer.appendChild(threeRenderer.domElement);
 
-    const ambient = new THREE.HemisphereLight("#dceeff", "#6e573d", 2);
+    // Natural daylight
+    const ambient = new THREE.HemisphereLight(
+        "#e1efff",
+        "#6e573d",
+        2.1
+    );
+
     threeScene.add(ambient);
 
-    const sunlight = new THREE.DirectionalLight("#ffe1ae", 3.2);
+    const sunlight = new THREE.DirectionalLight("#ffe0ad", 3.4);
 
-    sunlight.position.set(-20, 35, 15);
+    sunlight.position.set(-25, 40, 20);
     sunlight.castShadow = true;
 
-    sunlight.shadow.mapSize.width = 1024;
-    sunlight.shadow.mapSize.height = 1024;
+    sunlight.shadow.mapSize.width = 2048;
+    sunlight.shadow.mapSize.height = 2048;
 
-    sunlight.shadow.camera.left = -45;
-    sunlight.shadow.camera.right = 45;
-    sunlight.shadow.camera.top = 45;
-    sunlight.shadow.camera.bottom = -45;
+    sunlight.shadow.camera.left = -50;
+    sunlight.shadow.camera.right = 50;
+    sunlight.shadow.camera.top = 50;
+    sunlight.shadow.camera.bottom = -50;
 
     threeScene.add(sunlight);
 
     const fillLight = new THREE.DirectionalLight("#b7d5ee", 0.8);
-    fillLight.position.set(20, 10, -20);
+    fillLight.position.set(20, 12, -20);
     threeScene.add(fillLight);
 
     resize3DRenderer();
 
     build3DWorld({
-        visualType: "water",
-        description: "Ancient Chola kingdom and Cauvery river"
+        visualType: "village",
+        description: "Ancient Chola village and green paddy fields"
     });
 
     threeRenderer.render(threeScene, threeCamera);
@@ -1241,9 +1600,9 @@ function init3D() {
     return true;
 }
 
-// ==========================================
-// RESIZE 3D RENDERER
-// ==========================================
+// =====================================================
+// RESIZE RENDERER
+// =====================================================
 
 function resize3DRenderer() {
     if (!threeRenderer || !threeCamera) return;
@@ -1263,9 +1622,79 @@ function resize3DRenderer() {
     }
 }
 
-// ==========================================
-// 3D FRAME RENDER
-// ==========================================
+// =====================================================
+// ANIMATE 3D ACTORS
+// =====================================================
+
+function animate3DActors(elapsed) {
+    if (!threeWorld) return;
+
+    const actors = threeWorld.userData.actors || [];
+
+    actors.forEach(actor => {
+        const phase = actor.userData.phase || 0;
+
+        // Moving clouds
+        if (actor.userData.isCloud) {
+            actor.position.x += actor.userData.speed * 0.012;
+
+            if (actor.position.x > 40) {
+                actor.position.x = -40;
+            }
+        }
+
+        // Human movement
+        if (actor.userData.isPerson) {
+            const swing = Math.sin(elapsed * 2.2 + phase) * 0.12;
+
+            if (actor.userData.leftArm) {
+                actor.userData.leftArm.rotation.z =
+                    -0.25 + swing;
+            }
+
+            if (actor.userData.rightArm) {
+                actor.userData.rightArm.rotation.z =
+                    0.25 - swing;
+            }
+
+            if (actor.userData.walking) {
+                actor.position.y =
+                    Math.abs(Math.sin(elapsed * 3 + phase)) * 0.06;
+            }
+        }
+
+        // King breathing and hand movement
+        if (actor.userData.isKing) {
+            actor.position.y =
+                Math.sin(elapsed * 1.5) * 0.035;
+        }
+
+        // Elephant walking
+        if (actor.userData.isElephant) {
+            if (actor.userData.legs) {
+                actor.userData.legs.forEach((leg, index) => {
+                    leg.rotation.x =
+                        Math.sin(elapsed * 2 + phase + index * Math.PI) * 0.12;
+                });
+            }
+
+            if (actor.userData.trunk) {
+                actor.userData.trunk.rotation.x =
+                    -0.4 + Math.sin(elapsed * 1.5 + phase) * 0.12;
+            }
+        }
+
+        // River animation
+        if (actor.userData.isRiver && actor.material) {
+            actor.material.roughness =
+                0.2 + Math.sin(elapsed * 1.5) * 0.04;
+        }
+    });
+}
+
+// =====================================================
+// 3D FRAME
+// =====================================================
 
 function render3DFrame(sceneData, progress = 0, elapsed = 0) {
     if (!threeRenderer || !threeScene || !threeCamera) return;
@@ -1275,48 +1704,38 @@ function render3DFrame(sceneData, progress = 0, elapsed = 0) {
         build3DWorld(sceneData);
     }
 
-    const base = threeWorld.userData.baseCamera;
+    if (!threeWorld) return;
+
+    const baseCamera = threeWorld.userData.baseCamera;
     const target = threeWorld.userData.baseTarget;
 
-    const movement = progress * 1.8;
+    // Cinematic camera movement
+    const zoom = Math.sin(progress * Math.PI) * 1.4;
+    const cameraDrift = Math.sin(elapsed * 0.22) * 0.65;
 
-    threeCamera.position.x = base.x + Math.sin(elapsed * 0.25) * 0.8;
-    threeCamera.position.y = base.y + Math.sin(elapsed * 0.35) * 0.35;
-    threeCamera.position.z = base.z - movement;
+    threeCamera.position.x =
+        baseCamera.x + cameraDrift;
+
+    threeCamera.position.y =
+        baseCamera.y + Math.sin(elapsed * 0.35) * 0.25;
+
+    threeCamera.position.z =
+        baseCamera.z - zoom;
 
     threeCamera.lookAt(
         target.x,
-        target.y + Math.sin(elapsed * 0.4) * 0.2,
-        target.z - movement * 0.3
+        target.y + Math.sin(elapsed * 0.4) * 0.15,
+        target.z
     );
 
-    const actors = threeWorld.userData.actors || [];
-
-    actors.forEach(actor => {
-        if (actor.userData.isCloud) {
-            actor.position.x += 0.003;
-
-            if (actor.position.x > 35) {
-                actor.position.x = -35;
-            }
-        }
-
-        if (actor.userData.leftArm && actor.userData.rightArm) {
-            actor.userData.leftArm.rotation.z = -0.5 + Math.sin(elapsed * 2) * 0.08;
-            actor.userData.rightArm.rotation.z = 0.5 - Math.sin(elapsed * 2) * 0.08;
-        }
-
-        if (actor.children && actor.children.length > 10 && actor.userData.isMoving) {
-            actor.position.x += 0.005;
-        }
-    });
+    animate3DActors(elapsed);
 
     threeRenderer.render(threeScene, threeCamera);
 }
 
-// ==========================================
+// =====================================================
 // DRAW SCENE
-// ==========================================
+// =====================================================
 
 function drawScene(scene, progress = 0, elapsed = 0) {
     if (!scene) {
@@ -1339,9 +1758,9 @@ function drawScene(scene, progress = 0, elapsed = 0) {
     }
 }
 
-// ==========================================
+// =====================================================
 // STOP ANIMATION
-// ==========================================
+// =====================================================
 
 function stopAnimation() {
     isPlaying = false;
@@ -1352,9 +1771,9 @@ function stopAnimation() {
     }
 }
 
-// ==========================================
+// =====================================================
 // PREVIEW
-// ==========================================
+// =====================================================
 
 function playAnimation() {
     if (!scenes.length) {
@@ -1392,8 +1811,7 @@ function playAnimation() {
 
     startTime = performance.now();
     isPlaying = true;
-
-    let lastFrameTime = 0;
+    lastFrameTime = 0;
 
     function animate(now) {
         if (!isPlaying || currentMode !== "preview") return;
@@ -1411,7 +1829,12 @@ function playAnimation() {
             stopAnimation();
             currentMode = "idle";
 
-            drawScene(scenes[scenes.length - 1], 1, totalDuration / 1000);
+            drawScene(
+                scenes[scenes.length - 1],
+                1,
+                totalDuration / 1000
+            );
+
             updateStatus("Preview completed.");
             return;
         }
@@ -1423,7 +1846,11 @@ function playAnimation() {
 
         const progress = (elapsed % sceneDuration) / sceneDuration;
 
-        drawScene(scenes[sceneIndex], progress, elapsed / 1000);
+        drawScene(
+            scenes[sceneIndex],
+            progress,
+            elapsed / 1000
+        );
 
         animationFrame = requestAnimationFrame(animate);
     }
@@ -1437,9 +1864,9 @@ function playAnimation() {
     );
 }
 
-// ==========================================
-// STOP PREVIEW / EXPORT
-// ==========================================
+// =====================================================
+// STOP PREVIEW OR EXPORT
+// =====================================================
 
 function stopPreview() {
     const wasExporting = currentMode === "export";
@@ -1455,7 +1882,7 @@ function stopPreview() {
     currentMode = "idle";
 
     if (scenes.length) {
-        drawScene(scenes[0], 0);
+        drawScene(scenes[0], 0, 0);
     } else {
         draw2DBackground();
     }
@@ -1463,25 +1890,27 @@ function stopPreview() {
     updateStatus("Animation stopped.");
 }
 
-// ==========================================
-// VIDEO MIME TYPE
-// ==========================================
+// =====================================================
+// RECORDING FORMAT
+// =====================================================
 
 function getSupportedRecordingType() {
+    if (!window.MediaRecorder) return "";
+
     const types = [
         "video/webm;codecs=vp9",
         "video/webm;codecs=vp8",
         "video/webm"
     ];
 
-    if (!window.MediaRecorder) return "";
-
-    return types.find(type => MediaRecorder.isTypeSupported(type)) || "";
+    return types.find(type =>
+        MediaRecorder.isTypeSupported(type)
+    ) || "";
 }
 
-// ==========================================
+// =====================================================
 // VIDEO EXPORT
-// ==========================================
+// =====================================================
 
 async function exportVideo() {
     if (!scenes.length) {
@@ -1533,11 +1962,9 @@ async function exportVideo() {
 
     if (!recordingMimeType) {
         currentMode = "idle";
-        updateStatus("This browser does not support WebM video export.");
+        updateStatus("This browser does not support WebM export.");
         return;
     }
-
-    recordingExtension = "webm";
 
     try {
         recordingStream = captureCanvas.captureStream(24);
@@ -1594,7 +2021,7 @@ async function exportVideo() {
             const link = document.createElement("a");
 
             link.href = url;
-            link.download = `animation-studio-video.${recordingExtension}`;
+            link.download = "animation-studio-video.webm";
             link.style.display = "none";
 
             document.body.appendChild(link);
@@ -1603,7 +2030,7 @@ async function exportVideo() {
 
             setTimeout(() => URL.revokeObjectURL(url), 30000);
 
-            updateStatus("Video ready. Format: WEBM. Check Downloads.");
+            updateStatus("Video ready. WEBM format. Check Downloads.");
         } else {
             updateStatus("No video data was recorded.");
         }
@@ -1650,6 +2077,7 @@ async function exportVideo() {
 
     startTime = performance.now();
     isPlaying = true;
+    lastFrameTime = 0;
 
     function recordAnimation(now) {
         if (!isPlaying || currentMode !== "export") return;
@@ -1697,14 +2125,16 @@ async function exportVideo() {
     );
 }
 
-// ==========================================
+// =====================================================
 // STYLE SWITCH
-// ==========================================
+// =====================================================
 
 styleInput.addEventListener("change", () => {
     stopAnimation();
 
-    if (currentMode === "export" && recorder && recorder.state !== "inactive") {
+    if (currentMode === "export" &&
+        recorder &&
+        recorder.state !== "inactive") {
         recorder.stop();
     }
 
@@ -1718,11 +2148,11 @@ styleInput.addEventListener("change", () => {
         threeContainer.style.display = "block";
 
         if (scenes.length) {
-            drawScene(scenes[0], 0);
+            drawScene(scenes[0], 0, 0);
         } else {
             build3DWorld({
-                visualType: "water",
-                description: "Ancient Chola kingdom and Cauvery river"
+                visualType: "village",
+                description: "Ancient Chola village and paddy fields"
             });
 
             threeRenderer.render(threeScene, threeCamera);
@@ -1736,7 +2166,7 @@ styleInput.addEventListener("change", () => {
         setCanvasSize(false);
 
         if (scenes.length) {
-            drawScene(scenes[0], 0);
+            drawScene(scenes[0], 0, 0);
         } else {
             draw2DBackground();
         }
@@ -1745,9 +2175,9 @@ styleInput.addEventListener("change", () => {
     }
 });
 
-// ==========================================
+// =====================================================
 // BUTTON EVENTS
-// ==========================================
+// =====================================================
 
 generateScenesBtn.addEventListener("click", createScenesFromText);
 addSceneBtn.addEventListener("click", addScene);
@@ -1755,9 +2185,9 @@ previewBtn.addEventListener("click", playAnimation);
 stopBtn.addEventListener("click", stopPreview);
 exportBtn.addEventListener("click", exportVideo);
 
-// ==========================================
-// RATIO CHANGE
-// ==========================================
+// =====================================================
+// VIDEO RATIO CHANGE
+// =====================================================
 
 ratioInput.addEventListener("change", () => {
     if (currentMode !== "idle") return;
@@ -1766,16 +2196,21 @@ ratioInput.addEventListener("change", () => {
 
     if (is3DMode()) {
         resize3DRenderer();
+
+        if (scenes.length) {
+            active3DScene = null;
+            drawScene(scenes[0], 0, 0);
+        }
     } else if (scenes.length) {
-        drawScene(scenes[0], 0);
+        drawScene(scenes[0], 0, 0);
     } else {
         draw2DBackground();
     }
 });
 
-// ==========================================
-// INITIALIZE
-// ==========================================
+// =====================================================
+// INITIALIZE APP
+// =====================================================
 
 setCanvasSize(false);
 
@@ -1793,4 +2228,4 @@ if (is3DMode()) {
     draw2DBackground();
 }
 
-console.log("ANIMATION STUDIO: 2D + CINEMATIC 3D loaded.");
+console.log("ANIMATION STUDIO: Chola Cinematic 3D Engine Loaded.");

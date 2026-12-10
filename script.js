@@ -2,7 +2,7 @@
 'use strict';
 
 // Cloudflare Worker URL deploy pannina piragu inga paste pannu.
-const API_BASE_URL = 'PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE';
+const API_BASE_URL = 'https://animation-studio-api.nirmalkumarptm.workers.dev';
 
 const storyInput = document.getElementById('storyInput');
 const planBtn = document.getElementById('planBtn');

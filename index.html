@@ -1,286 +1,101 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101422">
-
-    <title>ANIMATION STUDIO | Realistic Cinematic 3D</title>
-
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="data:,">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171310">
+  <title>ANIMATION STUDIO — Story to Scenes</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Animation Studio home">
+      <span class="brand-mark">A</span>
+      <span>ANIMATION <b>STUDIO</b></span>
+    </a>
+    <div class="topbar-note"><i></i> CINEMATIC WORKSPACE</div>
+  </header>
 
-<header class="topbar">
-    <div class="brand">ANIMATION <span>STUDIO</span></div>
-    <div class="status">REALISTIC CINEMATIC 3D WORKSPACE</div>
-</header>
-
-<main class="app-container">
-
-    <section class="welcome">
-        <p class="eyebrow">YOUR PERSONAL MOVIE PRODUCTION STUDIO</p>
-        <h1>Create <span>Cinematic Worlds</span></h1>
-        <p>
-            Build realistic 3D movie scenes with natural character movement,
-            detailed environments and cinematic camera direction.
-        </p>
+  <main id="top" class="shell">
+    <section class="intro">
+      <p class="eyebrow">YOUR STORY. FRAME BY FRAME.</p>
+      <h1>Turn stories into<br><em>animated scenes.</em></h1>
+      <p class="intro-copy">Describe your story once. Let AI plan the shots, then generate each cinematic clip separately.</p>
     </section>
 
-    <!-- VIDEO PREVIEW -->
-
-    <section class="preview-section">
-
-        <div class="section-heading">
-            <h2>Scene Preview</h2>
-            <p>Watch your generated cinematic scene.</p>
+    <section class="workspace">
+      <div class="story-panel panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step">01 / STORY</span>
+            <h2>Tell your story</h2>
+          </div>
+          <span class="pill">2D ILLUSTRATED STYLE</span>
         </div>
 
-        <div class="preview-wrapper">
-            <canvas id="videoCanvas" width="540" height="960"></canvas>
-            <div id="clay3DContainer"></div>
+        <label class="field-label" for="storyInput">FULL STORY / PROMPT</label>
+        <textarea id="storyInput" placeholder="Example: During a full moon, strange sounds echo from an ancient forest. Veeran enters the forest to find his missing sister..." maxlength="12000"></textarea>
+
+        <div class="input-meta">
+          <span>Write in Tamil or English</span>
+          <span id="charCount">0 / 12,000</span>
         </div>
 
-        <div class="preview-controls">
-
-            <button type="button" id="previewBtn" class="secondary-btn">
-                Preview Scene
-            </button>
-
-            <button type="button" id="stopBtn" class="secondary-btn">
-                Stop
-            </button>
-
+        <div class="story-actions">
+          <button class="primary-btn" id="planBtn">
+            <span>Break story into scenes</span>
+            <span class="arrow">↗</span>
+          </button>
+          <p class="privacy-note">Your story is sent to the connected AI service to create the scene plan.</p>
         </div>
 
-        <button type="button" id="exportBtn" class="primary-btn">
-            Export Scene Video
-        </button>
+        <p id="statusMessage" class="status-message" role="status">Connect your secure AI backend to begin.</p>
+      </div>
 
-        <p id="statusMessage" class="status-message">
-            Ready to create your first cinematic scene.
-        </p>
+      <section class="preview-panel panel" aria-label="Video preview">
+        <div class="panel-heading">
+          <div>
+            <span class="step">02 / PREVIEW</span>
+            <h2>Scene preview</h2>
+          </div>
+          <span id="previewTag" class="preview-tag">NO CLIP SELECTED</span>
+        </div>
 
+        <div class="video-frame" id="videoFrame">
+          <video id="videoPreview" controls playsinline preload="metadata" hidden></video>
+          <div id="previewEmpty" class="preview-empty">
+            <div class="play-symbol">▶</div>
+            <p>Your generated scene will appear here</p>
+            <span>Generate a clip from the scene list below</span>
+          </div>
+        </div>
+
+        <div class="preview-footer">
+          <span id="previewName">Waiting for your first scene</span>
+          <a id="previewDownload" class="download-link" href="#" download hidden>Download clip ↓</a>
+        </div>
+      </section>
     </section>
 
-
-    <!-- SCENE DIRECTOR -->
-
-    <section class="editor">
-
-        <div class="section-heading">
-            <h2>Scene Director</h2>
-            <p>
-                Create one scene at a time. Describe the action and let the
-                cinematic engine handle the camera direction.
-            </p>
+    <section class="scenes-section" id="scenesSection" hidden>
+      <div class="scenes-heading">
+        <div>
+          <span class="step">03 / GENERATED PLAN</span>
+          <h2>Your scenes</h2>
+          <p>AI-created shot plan. Generate each clip separately and download it.</p>
         </div>
-
-        <div class="form-group">
-            <label for="videoTitle">Movie Title</label>
-            <input
-                id="videoTitle"
-                type="text"
-                placeholder="Example: The Last House">
-        </div>
-
-        <div class="form-group">
-            <label for="sceneTitle">Scene Name</label>
-            <input
-                id="sceneTitle"
-                type="text"
-                placeholder="Example: The Night Journey">
-        </div>
-
-        <div class="form-group">
-            <label for="videoPrompt">Scene Description</label>
-            <textarea
-                id="videoPrompt"
-                rows="8"
-                placeholder="Describe what happens in this scene. Include the characters, their actions, location, environment and movement."></textarea>
-        </div>
-
-
-        <!-- VIDEO SETTINGS -->
-
-        <div class="cinematic-settings">
-
-            <div class="section-heading">
-                <h2>Video Settings</h2>
-                <p>Choose the output format and quality.</p>
-            </div>
-
-            <div class="form-grid">
-
-                <div class="form-group">
-                    <label for="videoStyle">Visual Style</label>
-                    <select id="videoStyle">
-                        <option value="realistic3d" selected>
-                            Realistic Cinematic 3D
-                        </option>
-                        <option value="traditional">
-                            Traditional 2D Illustration
-                        </option>
-                        <option value="storybook">
-                            Storybook Illustration
-                        </option>
-                        <option value="watercolor">
-                            Watercolor Illustration
-                        </option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="sceneDuration">Scene Duration</label>
-                    <select id="sceneDuration">
-                        <option value="5">5 Seconds</option>
-                        <option value="6" selected>6 Seconds</option>
-                        <option value="8">8 Seconds</option>
-                        <option value="10">10 Seconds</option>
-                        <option value="12">12 Seconds</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="videoRatio">Video Ratio</label>
-                    <select id="videoRatio">
-                        <option value="9:16" selected>
-                            9:16 - YouTube Shorts
-                        </option>
-                        <option value="16:9">
-                            16:9 - YouTube
-                        </option>
-                        <option value="1:1">
-                            1:1 - Square
-                        </option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="renderQuality">Render Quality</label>
-                    <select id="renderQuality">
-                        <option value="performance">
-                            Performance Preview
-                        </option>
-                        <option value="balanced" selected>
-                            Balanced
-                        </option>
-                        <option value="high">
-                            High Quality
-                        </option>
-                    </select>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- CHARACTER CONTINUITY -->
-
-        <section class="asset-section">
-
-            <div class="section-heading">
-                <h2>Character & Asset Continuity</h2>
-                <p>
-                    Reuse the same character, vehicle and environment models
-                    across different scenes.
-                </p>
-            </div>
-
-            <div class="form-group upload-group">
-                <label for="characterReference">
-                    Character Reference Image (Optional)
-                </label>
-                <input
-                    id="characterReference"
-                    type="file"
-                    accept="image/*">
-            </div>
-
-            <div class="form-group upload-group">
-                <label for="assetUpload">
-                    Import 3D Models (GLB / GLTF)
-                </label>
-                <input
-                    id="assetUpload"
-                    type="file"
-                    accept=".glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
-                    multiple>
-            </div>
-
-            <div id="assetLibraryMount"></div>
-
-            <p class="asset-note">
-                Use consistent reference assets to maintain character,
-                clothing and environment continuity between scenes.
-            </p>
-
-        </section>
-
-
-        <!-- GENERATE SCENE -->
-
-        <button
-            type="button"
-            id="generateSceneBtn"
-            class="primary-btn full-btn">
-
-            Generate Cinematic Scene
-
-        </button>
-
-
-        <!-- AUDIO -->
-
-        <section class="audio-section">
-
-            <div class="section-heading">
-                <h2>Audio Settings</h2>
-                <p>Add voice-over and background music when needed.</p>
-            </div>
-
-            <div class="form-group upload-group">
-                <label for="voiceUpload">
-                    Voice-over Audio (Optional)
-                </label>
-                <input
-                    id="voiceUpload"
-                    type="file"
-                    accept="audio/*">
-            </div>
-
-            <div class="form-group upload-group">
-                <label for="musicUpload">
-                    Background Music (Optional)
-                </label>
-                <input
-                    id="musicUpload"
-                    type="file"
-                    accept="audio/*">
-            </div>
-
-        </section>
-
+        <span id="sceneCount" class="scene-count">0 SCENES</span>
+      </div>
+      <div id="sceneList" class="scene-list"></div>
     </section>
 
-</main>
+    <footer>
+      <span>ANIMATION STUDIO</span>
+      <span>ONE STORY · INDIVIDUAL CLIPS</span>
+    </footer>
+  </main>
 
-<footer>
-    <p>ANIMATION STUDIO | Create. Animate. Tell Your Story.</p>
-</footer>
-
-
-<!-- THREE.JS -->
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-
-<!-- MAIN ENGINE -->
-
-<script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
